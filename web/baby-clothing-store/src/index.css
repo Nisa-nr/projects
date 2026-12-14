@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+    color: #2B2B2B;
+    background-color: #FFF5F7;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  h1, h2, h3, h4, h5, h6, .font-bubbly {
+    font-family: 'Fredoka', 'Quicksand', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .font-script {
+    font-family: 'Caveat', cursive;
+  }
+}
+
+/* Sayfa içi bağlantılarda yumuşak kaydırma */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Butona basınca hafifçe küçülme efekti */
+.active-press {
+  transition: transform 0.1s ease;
+}
+.active-press:active {
+  transform: scale(0.97);
+}

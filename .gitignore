@@ -1,0 +1,23 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Node / Vite
+node_modules/
+dist/
+*.log
+
+# Secrets and local app data
+.env
+.env.local
+veri.json
+veri.json.tmp
+claude-anahtar.txt
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
