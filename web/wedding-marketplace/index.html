@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planlayın | Ayrıca</title>
+<meta name="description" content="Tarih, şehir ve kişi sayısı girin. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştırın, toplam bütçeyi görün, tek seferde teklif isteyin.">
+<!-- Örnek veriyle çalışan prototip arama sonuçlarına girmesin. "npm run build:live" bu satırı index,follow yapar. -->
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://www.ayrica.example/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Ayrıca">
+<meta property="og:title" content="Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planlayın | Ayrıca">
+<meta property="og:description" content="Tarih, şehir ve kişi sayısı girin. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştırın, toplam bütçeyi görün, tek seferde teklif isteyin.">
+<meta property="og:url" content="https://www.ayrica.example/">
+<meta property="og:image" content="https://www.ayrica.example/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gloock&display=swap">
+<link rel="preload" as="image" href="img/hero.svg">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json" id="ld">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.ayrica.example/#kurum",
+      "name": "Ayrıca",
+      "url": "https://www.ayrica.example/",
+      "description": "Düğün salonu, yemek ve müziği ayrı ayrı planlama platformu."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.ayrica.example/#site",
+      "url": "https://www.ayrica.example/",
+      "name": "Ayrıca",
+      "inLanguage": "tr-TR",
+      "publisher": {
+        "@id": "https://www.ayrica.example/#kurum"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.ayrica.example/#sss",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Kendi düğünümü ayrı ayrı nasıl planlarım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Önce düğün tarihini, şehri ve tahmini kişi sayısını belirleyin. O tarihte müsait salonu seçin, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekleyin. Üç kalemin toplamını tek sepette görün ve hepsine aynı anda teklif isteği gönderin. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödemeyin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sorun."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Önce salonu mu, yemeği mi, müziği mi ayırtmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Önce salonu ayırtın. Salon hem tarihi hem kapasiteyi hem de diğer ekiplerin gideceği konumu belirler. Aynı salon bir günde genellikle tek düğün alır, bu yüzden en hızlı o dolar. Yemek firmasını ve müzik ekibini salon teyidiyle aynı hafta içinde seçin. Kesin kişi sayısını yemek firmasına sözleşmede yazan tarihte bildirin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Müsait ve opsiyonlu ne demek?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Müsait, tedarikçinin o tarihi takviminde boş gösterdiği ve kimseye söz vermediği anlamına gelir. Opsiyonlu ise tarihin başka bir çift için geçici olarak, en fazla 72 saat tutulduğunu gösterir. Opsiyon süresi dolarsa tarih yeniden müsait olur. Opsiyonlu tedarikçiye yine teklif isteği gönderebilirsiniz, ancak yanında mutlaka müsait bir yedek aday bulundurun."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Yemek firması ve müzik ekibi salona ne kadar yakın olmalı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pratik bir başlangıç sınırı 40 kilometredir. Sistem seçtiğiniz salonu merkez alır, belirlediğiniz yarıçaptaki ekipleri gösterir ve hizmet alanı salona yetmeyen firmaları eler. Mesafe arttıkça sıcak yemeğin taşınması, ses sisteminin kurulumu ve gece dönüşü zorlaşır. Şehir dışı salonlarda yol ücretini ve kurulum saatini teklife mutlaka yazdırın."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Her şey dahil paket mi, ayrı ayrı planlamak mı daha uygun?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tek muhatap ve az karar istiyorsanız paket, menüyü, müziği ve bütçe dağılımını kendiniz belirlemek istiyorsanız ayrı planlama uygundur. Ayrı planlama her zaman daha ucuz değildir. Avantajı, her kalemin fiyatını görüp yalnızca önemsediğiniz bölüme harcamanızdır. Karar vermeden önce aynı kişi sayısı ve aynı saatler için iki toplamı yan yana koyun."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kapora ve iptal koşullarında neye bakmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Her tedarikçiyle ayrı sözleşme yaptığınız için üç iptal koşulunu birlikte okuyun. Salon iptal edilirse yemek ve müzik kaporasının ne olacağını yazılı sorun. Profillerde koşullar üç düzeyde gösterilir: esnek planda 60 gün öncesine kadar tam iade, orta planda 90 gün öncesine kadar yarım iade, sıkı planda yalnızca tarih değişikliği vardır."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Salon dışarıdan yemek firması kabul etmezse ne yapmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ayrı planlama yalnızca salon dış tedarikçiye izin veriyorsa mümkündür. Bu platforma, dışarıdan yemek firması ve müzik ekibi kabul ettiğini beyan eden salonlar alınır. Listede olmayan bir salonla görüşüyorsanız sözleşmeden önce üç şeyi sorun: dış catering ücreti var mı, mutfak kullanılabiliyor mu, müzik için saat ve desibel sınırı nedir?"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#sonuclar">Sonuçlara geç</a>
+<header class="top">
+  <a class="brand" href="#planla">Ayrıca</a>
+  <nav aria-label="Ana menü" class="scroll">
+    <a href="#planla">Planla</a>
+    <a href="#karsilastir">Karşılaştır <b id="nCmp"></b></a>
+    <a href="#teklifler">Tekliflerim <b id="nReq"></b></a>
+    <a href="#tedarikci">Tedarikçi paneli</a>
+    <a href="#seo-aeo">SEO görünümü</a>
+  </nav>
+</header>
+
+<main>
+<div class="view" id="v-planla">
+  <section class="hero">
+    <div class="say">
+      <h1>Düğün salonu, yemek ve müziği ayrı ayrı seçin</h1>
+      <p>Tarihinizi yazın, o gün müsait olanlar gelsin. Üçünü tek sepette toplayın, hepsinden bir kerede teklif isteyin.</p>
+    </div>
+    <img src="img/hero.svg" width="1440" height="420" fetchpriority="high" alt="Su kenarında bir düğün salonu, önünde mumlarla süslü uzun bir sofra ve sahnede çalan müzik topluluğu">
+  </section>
+  <form class="ask" id="ask" aria-label="Müsaitlik araması">
+    <label>Düğün tarihi <input type="date" id="date" required></label>
+    <label>Şehir <select id="city"></select></label>
+    <label>Misafir sayısı <input type="number" id="guests" min="20" max="1500" step="10" inputmode="numeric" required></label>
+    <label>Bütçe hedefi, TL (isteğe bağlı) <input type="number" id="budget" min="0" step="10000" inputmode="numeric" placeholder="ör. 800000"></label>
+    <button class="btn">Müsait olanları göster</button>
+  </form>
+
+  <section class="band" id="sonuclar" aria-labelledby="listH">
+    <div class="strip scroll" id="strip" role="group" aria-label="Yakın tarihler"></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Kategori"></div>
+    <div class="plan">
+      <details class="filters" id="filters"><summary>Filtreler <span id="nFil"></span></summary><div id="filBody"></div></details>
+      <div class="col">
+        <div class="lhead">
+          <div><h2 id="listH"></h2><p id="listInfo" aria-live="polite"></p></div>
+          <label>Sırala <select id="sort">
+            <option value="onerilen">Önerilen</option><option value="ucuz">Fiyat, artan</option><option value="pahali">Fiyat, azalan</option>
+            <option value="puan">Puan</option><option value="yakin">Yakınlık</option><option value="yanit">Yanıt hızı</option></select></label>
+        </div>
+        <div id="list"></div>
+        <p class="note">İşletmeler, fiyatlar, puanlar ve yorumlar örnek veridir.</p>
+      </div>
+      <aside class="cart" id="cart" aria-label="Düğün sepeti"></aside>
+    </div>
+  </section>
+
+  <section class="band pink" id="rehber">
+    <h2>Üç kalem nasıl hesaplanır?</h2>
+    <p class="lead">Tahmini toplam, salon kirası + (kişi başı yemek × misafir sayısı) + müzik ücretidir. Aşağıdaki aralıklar listedeki örnek tedarikçilerin başlangıç fiyatlarından hesaplanır.</p>
+    <div class="scroll"><table>
+      <caption>Şehre göre başlangıç fiyat aralıkları</caption>
+      <thead><tr><th scope="col">Şehir</th><th scope="col">Salon kirası</th><th scope="col">Yemek, kişi başı</th><th scope="col">Müzik ekibi</th><th scope="col">200 kişi için en düşük toplam</th></tr></thead>
+      <tbody>
+<!-- prices:start -->
+<tr><th scope="row">İstanbul</th><td>145.000 TL - 620.000 TL</td><td>920 TL - 2.450 TL</td><td>38.000 TL - 165.000 TL</td><td>367.000 TL</td></tr>
+<tr><th scope="row">Ankara</th><td>130.000 TL - 260.000 TL</td><td>840 TL - 1.480 TL</td><td>35.000 TL - 128.000 TL</td><td>333.000 TL</td></tr>
+<tr><th scope="row">İzmir</th><td>165.000 TL - 390.000 TL</td><td>890 TL - 1.420 TL</td><td>39.000 TL - 88.000 TL</td><td>382.000 TL</td></tr>
+<!-- prices:end -->
+      </tbody></table></div>
+    <h2>Ayrı ayrı planlama mı, paket mi?</h2>
+    <div class="scroll"><table>
+<!-- versus:start --><thead><tr><th scope="col">Ölçüt</th><th scope="col">Ayrı ayrı planlama</th><th scope="col">Her şey dahil paket</th></tr></thead><tbody><tr><th scope="row">Fiyat görünürlüğü</th><td>Her kalem ayrı</td><td>Çoğunlukla tek toplam</td></tr><tr><th scope="row">Menü ve müzik seçimi</th><td>Dilediğiniz firma</td><td>Mekanın anlaşmalı firmaları</td></tr><tr><th scope="row">Sözleşme sayısı</th><td>Üç</td><td>Bir</td></tr><tr><th scope="row">Koordinasyon</th><td>Sizde, tek panelden</td><td>Mekanda</td></tr><tr><th scope="row">Tek tedarikçi iptal ederse</th><td>Yalnızca o kalem değişir</td><td>Bütün plan etkilenir</td></tr><tr><th scope="row">Kime uygun?</th><td>Seçimi kendi yapmak isteyen çift</td><td>Az karar vermek isteyen çift</td></tr></tbody><!-- versus:end -->
+    </table></div>
+  </section>
+
+  <section class="band" id="sss">
+    <h2>Sık sorulan sorular</h2>
+    <div class="faq">
+<!-- faq:start -->
+<article id="kendi-dugunumu-ayri-ayri-nasil-planlarim"><h3>Kendi düğünümü ayrı ayrı nasıl planlarım?</h3><p>Önce düğün tarihini, şehri ve tahmini kişi sayısını belirleyin. O tarihte müsait salonu seçin, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekleyin. Üç kalemin toplamını tek sepette görün ve hepsine aynı anda teklif isteği gönderin. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödemeyin.</p></article>
+<article id="dugun-salonu-yemek-ve-muzik-maliyeti-nasil-hesaplanir"><h3>Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?</h3><p>Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sorun.</p></article>
+<article id="once-salonu-mu-yemegi-mi-muzigi-mi-ayirtmaliyim"><h3>Önce salonu mu, yemeği mi, müziği mi ayırtmalıyım?</h3><p>Önce salonu ayırtın. Salon hem tarihi hem kapasiteyi hem de diğer ekiplerin gideceği konumu belirler. Aynı salon bir günde genellikle tek düğün alır, bu yüzden en hızlı o dolar. Yemek firmasını ve müzik ekibini salon teyidiyle aynı hafta içinde seçin. Kesin kişi sayısını yemek firmasına sözleşmede yazan tarihte bildirin.</p></article>
+<article id="musait-ve-opsiyonlu-ne-demek"><h3>Müsait ve opsiyonlu ne demek?</h3><p>Müsait, tedarikçinin o tarihi takviminde boş gösterdiği ve kimseye söz vermediği anlamına gelir. Opsiyonlu ise tarihin başka bir çift için geçici olarak, en fazla 72 saat tutulduğunu gösterir. Opsiyon süresi dolarsa tarih yeniden müsait olur. Opsiyonlu tedarikçiye yine teklif isteği gönderebilirsiniz, ancak yanında mutlaka müsait bir yedek aday bulundurun.</p></article>
+<article id="yemek-firmasi-ve-muzik-ekibi-salona-ne-kadar-yakin-olmali"><h3>Yemek firması ve müzik ekibi salona ne kadar yakın olmalı?</h3><p>Pratik bir başlangıç sınırı 40 kilometredir. Sistem seçtiğiniz salonu merkez alır, belirlediğiniz yarıçaptaki ekipleri gösterir ve hizmet alanı salona yetmeyen firmaları eler. Mesafe arttıkça sıcak yemeğin taşınması, ses sisteminin kurulumu ve gece dönüşü zorlaşır. Şehir dışı salonlarda yol ücretini ve kurulum saatini teklife mutlaka yazdırın.</p></article>
+<article id="her-sey-dahil-paket-mi-ayri-ayri-planlamak-mi-daha-uygun"><h3>Her şey dahil paket mi, ayrı ayrı planlamak mı daha uygun?</h3><p>Tek muhatap ve az karar istiyorsanız paket, menüyü, müziği ve bütçe dağılımını kendiniz belirlemek istiyorsanız ayrı planlama uygundur. Ayrı planlama her zaman daha ucuz değildir. Avantajı, her kalemin fiyatını görüp yalnızca önemsediğiniz bölüme harcamanızdır. Karar vermeden önce aynı kişi sayısı ve aynı saatler için iki toplamı yan yana koyun.</p></article>
+<article id="kapora-ve-iptal-kosullarinda-neye-bakmaliyim"><h3>Kapora ve iptal koşullarında neye bakmalıyım?</h3><p>Her tedarikçiyle ayrı sözleşme yaptığınız için üç iptal koşulunu birlikte okuyun. Salon iptal edilirse yemek ve müzik kaporasının ne olacağını yazılı sorun. Profillerde koşullar üç düzeyde gösterilir: esnek planda 60 gün öncesine kadar tam iade, orta planda 90 gün öncesine kadar yarım iade, sıkı planda yalnızca tarih değişikliği vardır.</p></article>
+<article id="salon-disaridan-yemek-firmasi-kabul-etmezse-ne-yapmaliyim"><h3>Salon dışarıdan yemek firması kabul etmezse ne yapmalıyım?</h3><p>Ayrı planlama yalnızca salon dış tedarikçiye izin veriyorsa mümkündür. Bu platforma, dışarıdan yemek firması ve müzik ekibi kabul ettiğini beyan eden salonlar alınır. Listede olmayan bir salonla görüşüyorsanız sözleşmeden önce üç şeyi sorun: dış catering ücreti var mı, mutfak kullanılabiliyor mu, müzik için saat ve desibel sınırı nedir?</p></article>
+<!-- faq:end -->
+    </div>
+  </section>
+</div>
+
+<div class="view band" id="v-karsilastir" hidden><h1>Adayları karşılaştırın</h1><div id="cmp"></div></div>
+<div class="view band" id="v-teklifler" hidden><h1>Teklif istekleriniz</h1><div id="reqs"></div></div>
+<div class="view band" id="v-tedarikci" hidden><h1>Tedarikçi takvimi</h1><div id="sup"></div></div>
+<div class="view band" id="v-seo-aeo" hidden><h1>Arama motoru bu sayfayı nasıl görüyor?</h1><div id="seo"></div></div>
+</main>
+
+<footer class="foot">
+  <p class="brand">Ayrıca</p>
+  <p>Düğün salonu, yemek ve müziği ayrı ayrı planlama platformu. Üniversite projesi olarak hazırlanmış bir prototiptir; işletmeler ve yorumlar kurgudur, gerçek mesaj gönderilmez.</p>
+  <nav aria-label="Şehir sayfaları">
+<!-- links:start --><!-- links:end -->
+  </nav>
+</footer>
+
+<div class="bar" id="bar"></div>
+<dialog id="dlg" aria-label="Ayrıntı"></dialog>
+<p class="toast" id="toast" role="status"></p>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/seo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

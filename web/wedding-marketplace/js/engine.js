@@ -1,0 +1,115 @@
+/* Müsaitlik, eşleştirme ve bütçe motoru. DOM kullanmaz; tarayıcıda ve Node'da aynı kod çalışır. */
+globalThis.AY = globalThis.AY || {};
+{
+  const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const TR = { ı: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a', î: 'i', û: 'u' };
+
+  const slug = s => s.toLocaleLowerCase('tr').replace(/[ışğüöçâîû]/g, c => TR[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const parse = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const trDate = (s, day) => { const d = parse(s); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}${day ? ' ' + DAYS[d.getDay()] : ''}`; };
+  const dateSlug = s => slug(trDate(s));
+  const tl = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
+  const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && iso(parse(s)) === s;
+
+  for (const v of AY.VENDORS) { v.id = slug(v.name); v.img = `img/${v.id}.svg`; }
+  const byId = id => AY.VENDORS.find(v => v.id === id);
+
+  /* Örnek takvim: aynı tedarikçi ve tarih her zaman aynı durumu verir. */
+  const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+  const baseStatus = (v, date) => {
+    const d = parse(date), m = d.getMonth(), w = d.getDay(), season = m >= 4 && m <= 8;
+    let booked = w === 6 ? 34 : w === 0 || w === 5 ? 24 : 9;
+    if (!season) booked *= .5;
+    if (v.cat !== 'salon') booked *= .75; // ekipler aynı gün birden çok işe gidebilir
+    const h = hash(v.id + date) % 100;
+    return h < booked ? 'booked' : h < booked + (w === 6 ? 18 : 9) ? 'hold' : 'free';
+  };
+  /* ov: tedarikçi panelinden gelen elle değişiklikler { id: { 'YYYY-AA-GG': durum } } */
+  const status = (v, date, ov = {}) => ov[v.id]?.[date] || baseStatus(v, date);
+
+  const km = (a, b) => {
+    const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  };
+
+  const price = (v, pkg = 0) => { const p = v.price * AY.PACKS[v.cat][pkg].f, step = v.cat === 'yemek' ? 10 : 1000; return Math.round(p / step) * step; };
+  const lineTotal = (v, pkg, guests) => price(v, pkg) * (v.cat === 'yemek' ? guests : 1);
+
+  /* Salon + (kişi başı yemek × misafir) + müzik */
+  const total = (cart, guests) => {
+    const out = { salon: 0, yemek: 0, muzik: 0, sum: 0, count: 0 };
+    for (const c in AY.CATS) if (cart[c]) { out[c] = lineTotal(byId(cart[c].id), cart[c].pkg, guests); out.sum += out[c]; out.count++; }
+    return out;
+  };
+
+  const matches = (v, f = {}) => AY.FILTERS[v.cat].every(g => {
+    const on = f[g.k] || [];
+    return !on.length || (g.all ? on.every(o => v[g.k].includes(o)) : on.some(o => v[g.k].includes(o)));
+  });
+
+  const SORT = {
+    onerilen: (a, b) => (a.st === 'hold') - (b.st === 'hold') || b.v.rating * 10 + Math.log(b.v.n) - a.v.rating * 10 - Math.log(a.v.n),
+    ucuz: (a, b) => a.v.price - b.v.price,
+    pahali: (a, b) => b.v.price - a.v.price,
+    puan: (a, b) => b.v.rating - a.v.rating,
+    yakin: (a, b) => a.dist - b.dist,
+    yanit: (a, b) => a.v.resp - b.v.resp,
+  };
+
+  /* Listeleme. q: { cat, city, date, guests, radius, venue, filters, maxPrice, holds, verified, sort, ov } */
+  const search = q => {
+    const anchor = q.venue || AY.CITIES[q.city], list = [], out = { dolu: 0, kapasite: 0, uzak: 0, filtre: 0 };
+    for (const v of AY.VENDORS) {
+      if (v.cat !== q.cat || v.city !== q.city) continue;
+      const dist = km(anchor, v), st = status(v, q.date, q.ov);
+      if (q.guests < v.min || q.guests > v.max) { out.kapasite++; continue; }
+      if (v.cat !== 'salon' && (dist > q.radius || dist > v.maxKm)) { out.uzak++; continue; }
+      if (st === 'booked') { out.dolu++; continue; }
+      if (st === 'hold' && q.holds === false || q.verified && !v.verified || q.maxPrice && v.price > q.maxPrice || !matches(v, q.filters)) { out.filtre++; continue; }
+      list.push({ v, st, dist });
+    }
+    list.sort(SORT[q.sort] || SORT.onerilen);
+    return { list, out };
+  };
+
+  /* Sepetteki kombinasyon bu tarih, kişi sayısı ve konumla uyumlu mu? */
+  const conflicts = (cart, { city, date, guests, ov, mine = [] }) => { // mine: opsiyonu bu çifte ait olanlar
+    const res = [], venue = cart.salon && byId(cart.salon.id);
+    for (const c in AY.CATS) {
+      if (!cart[c]) continue;
+      const v = byId(cart[c].id);
+      if (v.city !== city) res.push({ c, block: true, msg: `${v.name}, ${AY.CITIES[v.city].name} için kayıtlı.` });
+      if (status(v, date, ov) === 'booked') res.push({ c, block: true, msg: `${v.name} bu tarihte dolu.` });
+      else if (status(v, date, ov) === 'hold' && !mine.includes(v.id)) res.push({ c, block: false, msg: `${v.name} bu tarihte opsiyonlu, yedek aday ekleyin.` });
+      if (guests < v.min) res.push({ c, block: true, msg: `${v.name} en az ${v.min} kişi kabul ediyor.` });
+      if (guests > v.max) res.push({ c, block: true, msg: `${v.name} en çok ${v.max} kişi kabul ediyor.` });
+      if (venue && c !== 'salon' && v.city === venue.city && km(venue, v) > v.maxKm) res.push({ c, block: true, msg: `${v.name}, salona ${Math.round(km(venue, v))} km uzakta. Hizmet alanı ${v.maxKm} km.` });
+    }
+    return res;
+  };
+
+  /* Salona göre en iyi yemek + müzik ikilisi: bütçeye sığanlar içinde en yüksek puan, sığan yoksa en ucuz. */
+  const autoMatch = (q, venuePkg = 0) => {
+    const pick = cat => search({ ...q, cat, filters: {}, maxPrice: 0, sort: 'onerilen' }).list.filter(r => r.st === 'free');
+    const base = q.venue ? lineTotal(q.venue, venuePkg, q.guests) : 0, pairs = [];
+    for (const y of pick('yemek')) for (const m of pick('muzik'))
+      pairs.push({ yemek: y.v, muzik: m.v, sum: base + lineTotal(y.v, 0, q.guests) + lineTotal(m.v, 0, q.guests), score: y.v.rating + m.v.rating });
+    const fit = pairs.filter(p => !q.budget || p.sum <= q.budget);
+    return (fit.length ? fit.sort((a, b) => b.score - a.score || a.sum - b.sum) : pairs.sort((a, b) => a.sum - b.sum))[0] || null;
+  };
+
+  /* Bir tarih için üç kategorideki uygun tedarikçi sayısı */
+  const dayCounts = (q, date) => Object.fromEntries(Object.keys(AY.CATS).map(cat => [cat, search({ ...q, cat, date, filters: {}, maxPrice: 0 }).list.length]));
+
+  /* Takvim durum makinesi: opsiyonlu tarih yeniden opsiyonlanamaz, dolu tarih yalnızca serbest bırakılabilir. */
+  const NEXT = { free: { hold: 'hold', book: 'booked' }, hold: { book: 'booked', release: 'free', expire: 'free' }, booked: { release: 'free' } };
+  const transition = (from, action) => NEXT[from]?.[action] || null;
+
+  /* Şehir ve kategoriye göre fiyat aralığı */
+  const range = (city, cat) => { const p = AY.VENDORS.filter(v => v.city === city && v.cat === cat).map(v => v.price); return { min: Math.min(...p), max: Math.max(...p), n: p.length }; };
+
+  Object.assign(AY, { MONTHS, DAYS, slug, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, dayCounts, transition, range });
+}

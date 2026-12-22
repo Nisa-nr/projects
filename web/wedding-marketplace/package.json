@@ -1,0 +1,14 @@
+{
+  "name": "wedding-marketplace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Ayrıca: düğün salonu, yemek ve müziği ayrı ayrı planlama platformu (prototip)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:live": "node tools/build.mjs --live",
+    "start": "node tools/build.mjs && node tools/serve.mjs",
+    "test": "node --test"
+  }
+}
