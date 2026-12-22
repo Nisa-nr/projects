@@ -571,7 +571,7 @@ def render(name):
         try: s.view_settings.view_transform = vt; s.view_settings.look = vt + ' - Medium High Contrast' if vt == 'AgX' else 'Medium High Contrast'; break
         except TypeError: pass
     r.image_settings.file_format = 'PNG'; tmp = os.path.join(OUT, '_' + name + '.png'); r.filepath = os.path.abspath(tmp); bpy.ops.render.render(write_still=True); im = Image.open(tmp).convert('RGB')
-    if name == 'og': im.save(os.path.join(OUT, 'og.jpg'), quality=86)
+    if name == 'og': im.save(os.path.join(OUT, 'og.jpg'), quality=86)  # depodaki sürümde başlık yazısı sonradan eklendi
     else: im.save(os.path.join(OUT, name + '.webp'), quality=80, method=6)
     if name == 'hero' and not DRAFT:  # örtünün altı kırpılır; telefon için dar kesit
         im = im.crop((0, 0, 2200, 1010)); im.save(os.path.join(OUT, 'hero.webp'), quality=84, method=6); im.crop((720, 0, 1480, 1010)).save(os.path.join(OUT, 'hero-m.webp'), quality=82, method=6)
