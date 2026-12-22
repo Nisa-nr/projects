@@ -73,7 +73,19 @@ Tasarım kararları:
   "@id": "https://www.ayrica.example/mekanlar/istanbul/erguvan-yali/#isletme",
   "name": "Erguvan Yalı",
   "url": "https://www.ayrica.example/mekanlar/istanbul/erguvan-yali/",
-  "image": "https://www.ayrica.example/img/erguvan-yali.webp",
+  "image": {
+    "@type": "ImageObject",
+    "contentUrl": "https://www.ayrica.example/img/erguvan-yali.webp",
+    "caption": "Deniz gören pencerenin önünde mum ışığında kadehli yemek masası",
+    "creditText": "Tregde Ferie",
+    "creator": {
+      "@type": "Person",
+      "name": "Tregde Ferie"
+    },
+    "copyrightNotice": "Tregde Ferie",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "acquireLicensePage": "https://www.flickr.com/photos/tregde/7419413972"
+  },
   "description": "Boğaz kıyısında rıhtımlı bir yalı. Tören rıhtımda, yemek deniz cepheli salonda yapılır.",
   "address": {
     "@type": "PostalAddress",
@@ -180,7 +192,19 @@ Tasarım kararları:
   "@id": "https://www.ayrica.example/yemek/istanbul/sini-sofra/#isletme",
   "name": "Sini Sofra",
   "url": "https://www.ayrica.example/yemek/istanbul/sini-sofra/",
-  "image": "https://www.ayrica.example/img/sini-sofra.webp",
+  "image": {
+    "@type": "ImageObject",
+    "contentUrl": "https://www.ayrica.example/img/sini-sofra.webp",
+    "caption": "Kök sebzelerle servis edilen fırınlanmış kuzu incik",
+    "creditText": "L.A. Foodie",
+    "creator": {
+      "@type": "Person",
+      "name": "L.A. Foodie"
+    },
+    "copyrightNotice": "L.A. Foodie",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "acquireLicensePage": "https://www.flickr.com/photos/lafoodie/15525678259"
+  },
   "description": "Helal sertifikalı mutfak. Keşkek ve kuzu tandır menülerin merkezindedir.",
   "address": {
     "@type": "PostalAddress",
@@ -333,7 +357,19 @@ Tasarım kararları:
   "@id": "https://www.ayrica.example/muzik/istanbul/plak-gecesi/#isletme",
   "name": "Plak Gecesi",
   "url": "https://www.ayrica.example/muzik/istanbul/plak-gecesi/",
-  "image": "https://www.ayrica.example/img/plak-gecesi.webp",
+  "image": {
+    "@type": "ImageObject",
+    "contentUrl": "https://www.ayrica.example/img/plak-gecesi.webp",
+    "caption": "Pikap iğnesini plağın üstüne bırakan el",
+    "creditText": "assillo",
+    "creator": {
+      "@type": "Person",
+      "name": "assillo"
+    },
+    "copyrightNotice": "assillo",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "acquireLicensePage": "https://www.flickr.com/photos/assillo/12551145573"
+  },
   "description": "Plak ve dijital setle çalan DJ ikilisi. Türkçe pop ve funk ağırlıklıdır.",
   "address": {
     "@type": "PostalAddress",
@@ -458,7 +494,7 @@ Liste sayfalarında bunlara `CollectionPage`, `ItemList` ve `BreadcrumbList`; an
 | Yazı tipi `display=swap` | LCP |
 | Filtre istemcide, sunucuya gitmeden | INP |
 
-Gerçek fotoğrafa geçince: AVIF/WebP, `srcset`, en çok 100 KB kart görseli. `alt` kalıbı: işletme adı, ilçe, şehir, ne görüldüğü.
+Kart fotoğrafları 960×720 WebP, çoğu 110 KB altındadır. Sonraki adım: AVIF ve `srcset`. `alt` kalıbı: işletme adı, ilçe, şehir, karede ne görüldüğü. Fotoğrafın yazarı ve lisansı JSON-LD içinde `ImageObject` ile verilir (`creditText`, `license`, `acquireLicensePage`); Google Görseller lisans rozetini bu alanlardan okur.
 
 ## 7. AEO: yanıt motorları
 

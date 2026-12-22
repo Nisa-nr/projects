@@ -30,8 +30,15 @@ globalThis.AY = globalThis.AY || {};
     };
   };
 
+  /* Fotoğraf künyesi: görünen satır ve JSON-LD. CC BY 2.0 fotoğrafçının adını, kaynağı ve lisansı göstermeyi şart koşar. */
+  const LICENSE = 'https://creativecommons.org/licenses/by/2.0/', esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const link = (href, t) => `<a class="underline underline-offset-4" href="${esc(href)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const creditHtml = id => { const [, by, , src] = AY.CREDITS[id]; return `Temsili fotoğraf: ${link(src, by)}, ${link(LICENSE, 'CC BY 2.0')}`; };
+  const creditList = () => Object.entries(AY.CREDITS).map(([id, [, by, title, src]]) => `<li>${id === 'hero' ? 'Kapak' : AY.byId(id).name}: ${link(src, title)}, ${esc(by)}</li>`).join('\n');
+  const photoLd = v => { const [seen, by, , src] = AY.CREDITS[v.id]; return { '@type': 'ImageObject', contentUrl: ORIGIN + '/' + v.img, caption: seen, creditText: by, creator: { '@type': 'Person', name: by }, copyrightNotice: by, license: LICENSE, acquireLicensePage: src }; };
+
   const base = v => ({
-    '@id': ORIGIN + vendorPath(v) + '#isletme', name: v.name, url: ORIGIN + vendorPath(v), image: ORIGIN + '/' + v.img, description: v.desc,
+    '@id': ORIGIN + vendorPath(v) + '#isletme', name: v.name, url: ORIGIN + vendorPath(v), image: photoLd(v), description: v.desc,
     address: { '@type': 'PostalAddress', addressLocality: v.district, addressRegion: AY.CITIES[v.city].name, addressCountry: 'TR' },
   });
   const rating = v => ({ aggregateRating: { '@type': 'AggregateRating', ratingValue: v.rating, reviewCount: v.n, bestRating: 5, worstRating: 1 } });
@@ -90,5 +97,5 @@ globalThis.AY = globalThis.AY || {};
   /* <script> içine gömülürken etiket kapanmasını engeller */
   const ldText = o => JSON.stringify(o, null, 2).replace(/</g, '\\u003c');
 
-  Object.assign(AY, { ORIGIN, cityPath, datePath, vendorPath, listMeta, vendorMeta, homeMeta, entity, faqLd, listLd, vendorLd, homeLd, ldText });
+  Object.assign(AY, { ORIGIN, cityPath, datePath, vendorPath, listMeta, vendorMeta, homeMeta, entity, faqLd, listLd, vendorLd, homeLd, ldText, creditHtml, creditList, LICENSE });
 }

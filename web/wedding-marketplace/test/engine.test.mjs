@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../js/data.js';
+import '../js/credits.js';
 import '../js/engine.js';
 import '../js/seo.js';
 const A = globalThis.AY, D = '2027-06-12', Q = { city: 'istanbul', date: D, guests: 200, radius: 40 };
@@ -71,3 +72,8 @@ test('metin ve zemin çiftleri en az 4,5:1', () => {
 });
 test('form kenarları en az 3:1', () => assert.ok(ratio('edge', 'white') >= 3 && ratio('edge', 'ivory') >= 3));
 test('her işletmenin görseli vardır', () => { for (const v of A.VENDORS) assert.ok(readFileSync(new URL('../' + v.img, import.meta.url)).length > 5000, v.img); });
+test('her fotoğrafın künyesi eksiksizdir ve JSON-LD içinde yer alır', () => {
+  assert.deepEqual(Object.keys(A.CREDITS).filter(k => k !== 'hero').sort(), A.VENDORS.map(v => v.id).sort());
+  for (const [id, c] of Object.entries(A.CREDITS)) { assert.ok(c.length === 4 && c.every(Boolean), id); assert.match(c[3], /^https:\/\/www\.flickr\.com\/photos\//); assert.ok(readFileSync(new URL(`../img/${id}.webp`, import.meta.url)).length > 5000); }
+  const v = A.byId('erguvan-yali'), i = A.entity(v, '2027-06-12', 'free').image; assert.equal(i.creditText, A.CREDITS[v.id][1]); assert.ok(i.license && i.acquireLicensePage && i.contentUrl.endsWith(v.img));
+});

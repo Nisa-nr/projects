@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs'
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../js/data.js';
+import '../js/credits.js';
 import '../js/engine.js';
 import '../js/seo.js';
 const A = globalThis.AY, ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), DIST = join(ROOT, 'dist'), LIVE = process.argv.includes('--live');
@@ -19,7 +20,7 @@ const faqHtml = A.FAQ.map(([q, a]) => `<article id="${A.slug(q)}"><h3 class="tex
 const rng = r => `${A.tl(r.min)} - ${A.tl(r.max)}`;
 const prices = CITIES.map(c => { const [s, y, m] = CATS.map(k => A.range(c, k)), td = (l, x) => `<td data-l="${l}"><span>${x}</span></td>`; return `<tr><th scope="row">${A.CITIES[c].name}</th>${td('Salon kirası', rng(s))}${td('Yemek, kişi başı', rng(y))}${td('Müzik ekibi', rng(m))}${td('200 kişi, en düşük', `<b class="num">${A.tl(s.min + y.min * GUESTS + m.min)}</b>`)}</tr>`; }).join('\n');
 let index = readFileSync(join(ROOT, 'index.html'), 'utf8');
-index = fill(index, 'faq', '\n' + faqHtml + '\n'); index = fill(index, 'prices', '\n' + prices + '\n'); index = fill(index, 'versus', table(A.VERSUS));
+index = fill(index, 'faq', '\n' + faqHtml + '\n'); index = fill(index, 'prices', '\n' + prices + '\n'); index = fill(index, 'versus', table(A.VERSUS)); index = fill(index, 'credits', '\n' + A.creditList() + '\n');
 // JSON-LD içinde HTML yorumu geçersizdir; script gövdesi bütünüyle değiştirilir.
 index = index.replace(/(<script type="application\/ld\+json" id="ld">)[\s\S]*?(<\/script>)/, (_, a, b) => `${a}\n${A.ldText(A.homeLd())}\n${b}`);
 writeFileSync(join(ROOT, 'index.html'), index);
@@ -74,7 +75,7 @@ ${A.ldText(ld)}
 <h1 class="mt-5 max-w-[24ch] text-4xl lg:text-[52px]">${m.h1}</h1>
 ${body(rel)}
 </main>
-<footer class="bg-sage-deep text-ivory"><div class="wrap grid gap-4 py-12"><p class="font-serif text-2xl text-white">Ayrıca</p><p>Üniversite projesi prototipi. İşletmeler, fiyatlar ve yorumlar örnek veridir. Son güncelleme: <time datetime="${today}">${A.trDate(today)}</time></p><nav aria-label="Şehir sayfaları" class="flex flex-wrap gap-x-6">${cityLinks(up)}</nav></div></footer>
+<footer class="bg-sage-deep text-ivory"><div class="wrap grid gap-4 py-12"><p class="font-serif text-2xl text-white">Ayrıca</p><p>Üniversite projesi prototipi. İşletmeler, fiyatlar ve yorumlar örnek veridir. Fotoğraflar temsilidir, <a class="underline underline-offset-4" href="${up || './'}#fotograflar">künyeleri</a> ana sayfadadır. Son güncelleme: <time datetime="${today}">${A.trDate(today)}</time></p><nav aria-label="Şehir sayfaları" class="flex flex-wrap gap-x-6">${cityLinks(up)}</nav></div></footer>
 </body>
 </html>
 `);
@@ -86,7 +87,7 @@ const h2 = t => `<h2 class="mt-14 text-[28px] lg:text-[34px]">${t}</h2>`, lead =
 const linkList = l => `<ul class="mt-5 flex flex-wrap gap-2">${l.map(([h, t]) => `<li><a class="chip no-underline" href="${h}">${t}</a></li>`).join('')}</ul>`;
 const badge = st => `<span class="badge ${st}">${ST[st]}</span>`;
 const grid = (cat, rows, rel) => `<ul class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-6">
-${rows.map(({ v, st }, i) => `<li class="card"><span class="pic"><img src="${rel('/' + v.img)}" width="960" height="720" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${esc(`${v.name}, ${v.district} (temsili görsel)`)}"></span>${st ? `<span class="absolute top-3 left-3">${badge(st)}</span>` : ''}<div class="p-5"><h2 class="text-xl"><a class="text-ink no-underline after:absolute after:inset-0" href="${rel(A.vendorPath(v))}">${v.name}</a></h2><p class="mt-1">${v.district}${cat === 'muzik' ? '' : `, ${v.min}-${v.max} kişi`}</p><p class="mt-3"><b class="num text-lg">${A.tl(v.price)}</b> <span class="text-sm">${unit(cat)}</span></p></div></li>`).join('\n')}
+${rows.map(({ v, st }, i) => `<li class="card"><span class="pic"><img src="${rel('/' + v.img)}" width="960" height="720" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${esc(`${v.name}, ${v.district}: ${A.CREDITS[v.id][0]} (temsili görsel)`)}"></span>${st ? `<span class="absolute top-3 left-3">${badge(st)}</span>` : ''}<div class="p-5"><h2 class="text-xl"><a class="text-ink no-underline after:absolute after:inset-0" href="${rel(A.vendorPath(v))}">${v.name}</a></h2><p class="mt-1">${v.district}${cat === 'muzik' ? '' : `, ${v.min}-${v.max} kişi`}</p><p class="mt-3"><b class="num text-lg">${A.tl(v.price)}</b> <span class="text-sm">${unit(cat)}</span></p></div></li>`).join('\n')}
 </ul>`;
 const rowsTable = (cat, rows, rel, dated) => `${h2('Fiyat tablosu')}<div class="tbox mt-5"><table><thead><tr><th scope="col">İşletme</th>${dated ? '<th scope="col">Durum</th>' : ''}<th scope="col">İlçe</th><th scope="col">Başlangıç fiyatı (${unit(cat)})</th>${cat === 'muzik' ? '' : '<th scope="col">Kapasite</th>'}<th scope="col">Özellikler</th><th scope="col">Puan</th></tr></thead><tbody>
 ${rows.map(({ v, st }) => `<tr><th scope="row"><a class="text-sage underline underline-offset-4" href="${rel(A.vendorPath(v))}">${v.name}</a></th>${dated ? `<td>${badge(st)}</td>` : ''}<td>${v.district}</td><td class="num">${A.tl(v.price)}</td>${cat === 'muzik' ? '' : `<td class="num">${v.min}-${v.max} kişi</td>`}<td>${feat(v).join(', ')}</td><td class="num">${n1(v.rating)} (${v.n})</td></tr>`).join('\n')}
@@ -115,7 +116,7 @@ ${h2('Aynı tarihte diğer kalemler')}${linkList(CATS.filter(x => x !== cat).map
   for (const { v } of all) {
     const vm = A.vendorMeta(v), k = A.CANCEL[v.cancel];
     page(vm, A.vendorLd(v), [['Ana sayfa', '/'], [m.h1, m.path], [v.name]], rel => `<p ${lead}>${v.desc}</p>
-<div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]"><img class="aspect-4/3 w-full rounded-3xl object-cover shadow-md" src="${rel('/' + v.img)}" width="960" height="720" alt="${esc(`${v.name}, ${v.district} ${C.name} (temsili görsel)`)}" fetchpriority="high">
+<div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]"><figure><img class="aspect-4/3 w-full rounded-3xl object-cover shadow-md" src="${rel('/' + v.img)}" width="960" height="720" alt="${esc(`${v.name}, ${v.district} ${C.name}: ${A.CREDITS[v.id][0]} (temsili görsel)`)}" fetchpriority="high"><figcaption class="mt-3 text-sm">${A.creditHtml(v.id)}</figcaption></figure>
 <div><p class="text-sm">Başlangıç fiyatı, ${unit(cat)}</p><p class="num text-3xl font-semibold text-ink">${A.tl(v.price)}</p><p class="mt-5"><a class="btn" href="${app(rel, { sehir: city, sec: v.id })}">Pakete Ekle ve tarih seç</a></p><div class="tbox mt-7"><table><tbody>
 <tr><th scope="row">Konum</th><td>${v.district}, ${C.name}</td></tr>
 ${cat === 'muzik' ? '' : `<tr><th scope="row">Kapasite</th><td>${v.min}-${v.max} kişi</td></tr>`}

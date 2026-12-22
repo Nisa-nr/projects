@@ -31,18 +31,20 @@ HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda
 | Dosya | İş |
 |---|---|
 | `js/data.js` | Örnek tedarikçiler, filtreler, SSS |
+| `js/credits.js` | Fotoğraf künyeleri ve alt metinleri |
 | `js/engine.js` | Müsaitlik, mesafe, bütçe, çakışma, eşleştirme |
 | `js/seo.js` | Meta etiketleri ve JSON-LD |
 | `js/app.js` | Arayüz |
 | `src/app.css` | Tasarım kaynağı; renk ve yazı tipi değerleri burada |
 | `styles.css` | Derlenmiş CSS, elle düzenlenmez |
 | `tools/build.mjs` | Statik sayfalar, `sitemap.xml`, `robots.txt`, `llms.txt` |
-| `tools/scenes.py` | Görsellerin 3B sahneleri (Blender) |
 
 SSS veya fiyat verisini değiştirdikten sonra `npm run build` çalıştırın; `index.html` ve belgelerdeki örnekler yenilenir.
 
 ## Not
 
-Görseller fotoğraf değildir; Python ile modellenip Blender ile üretilmiş 3B sahnelerdir. Gerçek fotoğraf kullanmak için `img/` içindeki aynı adlı dosyayı değiştirmek yeterlidir.
+Fotoğraflar gerçektir: Google Open Images arşivinden seçilmiş, CC BY 2.0 lisanslı Flickr fotoğraflarıdır. Temsilidirler; karedeki mekân ve kişilerin sitedeki kurgu işletmelerle ilgisi yoktur. Lisans, fotoğrafçının adını göstermeyi şart koşar, bu yüzden künyeler sitede durmalıdır.
+
+Bir fotoğrafı değiştirmek için `img/` içindeki aynı adlı dosyayı (960×720 WebP) değiştirin, `js/credits.js` içindeki satırını düzeltin ve `npm run build` çalıştırın.
 
 Okul projesidir. İşletmeler, fiyatlar, puanlar ve yorumlar kurgudur; gerçek mesaj gönderilmez. Bu yüzden sayfalar `noindex` etiketi taşır.

@@ -31,6 +31,6 @@ Built with plain HTML, JavaScript and Tailwind CSS 4. The compiled stylesheet is
 
 ## Note
 
-The pictures are 3D scenes modelled in Python and rendered with Blender (`tools/scenes.py`), not photographs of real venues.
+The pictures are real photographs by Flickr photographers, licensed CC BY 2.0 and found through Google's Open Images dataset. They are illustrative: the businesses on the site are fictional and the places in the photos have no connection to them. Every photographer is credited on the site; the list lives in `js/credits.js`.
 
 This is a school project. All businesses, prices, ratings and reviews are fictional and no real messages are sent, so every page is marked `noindex`.

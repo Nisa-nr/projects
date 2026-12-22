@@ -43,7 +43,7 @@
   const cap = v => v.cat === 'muzik' ? '' : `${v.min}-${v.max} kişi`;
   const tags = v => v.cat === 'salon' ? [...v.style, ...v.space, ...v.perks] : v.cat === 'yemek' ? [...v.menu, ...v.diet] : [...v.kind, ...v.genre, ...v.sound];
   const stars = v => `<span class="inline-flex items-center gap-1 whitespace-nowrap text-[15px]">${ico('star', 'text-gold')}<b class="num">${n1(v.rating)}</b><span class="num">(${v.n})</span></span>`;
-  const alt = v => `${v.name}: ${{ salon: () => `${low(v.style.join(' ve '))} tarzda düğün mekanı`, yemek: () => `${v.cuisine.join(' ve ')} mutfağından düğün sofrası`, muzik: () => `${low(v.kind[0])} için ${low(v.genre.join(' ve '))} müzik` }[v.cat]()} (temsili görsel)`;
+  const alt = v => `${v.name}: ${A.CREDITS[v.id][0]} (temsili görsel)`;
   const img = (v, c) => `<img src="${v.img}" width="960" height="720" loading="lazy" decoding="async" alt="${esc(alt(v))}" class="${c}">`;
   const thumb = (v, c = 'size-14') => `<img src="${v.img}" width="112" height="112" alt="" class="${c} flex-none rounded-xl object-cover">`;
   const stepper = (k, c = '') => `<span class="inline-flex items-center gap-2 ${c}"><button type="button" class="round" data-act="g" data-v="-10" data-k="${k}-" aria-label="10 misafir azalt" ${S.guests <= 20 ? 'disabled' : ''}>${ico('minus')}</button><b class="num w-12 text-center text-lg">${S.guests}</b><button type="button" class="round" data-act="g" data-v="10" data-k="${k}+" aria-label="10 misafir artır" ${S.guests >= 1500 ? 'disabled' : ''}>${ico('plus')}</button></span>`;
@@ -234,7 +234,7 @@
   const vendorDlg = () => {
     const v = A.byId(dlg.id), st = A.status(v, S.date, S.ov), on = S.cart[v.cat]?.id === v.id, c = A.CANCEL[v.cancel], fav = S.cand[v.cat].includes(v.id);
     const row = (t, d) => `<div class="grid gap-x-6 border-b border-line py-3 sm:grid-cols-[9rem_1fr]"><dt class="text-sm">${t}</dt><dd class="text-ink">${d}</dd></div>`;
-    return `<div class="relative">${img(v, 'h-64 w-full object-cover sm:h-96')}${closeX('absolute top-4 right-4 border-transparent shadow-sm')}</div><div class="grid gap-x-10 gap-y-8 p-5 sm:p-8 lg:grid-cols-[1fr_340px]"><div class="min-w-0">
+    return `<div class="relative">${img(v, 'h-64 w-full object-cover sm:h-96')}${closeX('absolute top-4 right-4 border-transparent shadow-sm')}</div><p class="px-5 pt-3 text-sm sm:px-8">${A.creditHtml(v.id)}</p><div class="grid gap-x-10 gap-y-8 p-5 sm:p-8 lg:grid-cols-[1fr_340px]"><div class="min-w-0">
       <h2 class="text-[34px]">${v.name}</h2><p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">${stars(v)}<span>${v.district}, ${A.CITIES[v.city].name}</span>${v.verified ? `<span class="inline-flex items-center gap-1.5 font-semibold text-sage">${ico('shield')}Doğrulanmış işletme</span>` : '<span>Doğrulama bekliyor</span>'}</p><p class="mt-5 text-lg text-ink">${v.desc}</p>
       <dl class="mt-5">${v.cat === 'muzik' ? '' : row('Kapasite', cap(v))}${row('Özellikler', [...(v.cuisine || []).map(x => x + ' mutfağı'), ...tags(v)].join(', '))}${v.maxKm ? row('Hizmet alanı', `${v.district} çevresinde ${v.maxKm} km`) : row('Dış tedarikçi', 'Kendi yemek firmanı ve müzik ekibini getirebilirsin')}${row('Deneyim', `${v.done} düğün, ortalama ${v.resp} saatte yanıt`)}${row('İptal koşulu', `${c.name}. ${c.text}`)}</dl>
       <h3 class="mt-8 text-2xl">Paketler</h3><ul class="mt-3 grid gap-3">${A.PACKS[v.cat].map((p, i) => `<li class="flex items-center justify-between gap-4 rounded-2xl border border-line p-4"><span><b class="block">${p.name}</b><span class="text-sm">${p.inc}</span></span><span class="text-right">${num(A.price(v, i), 'font-semibold text-ink')}<span class="block text-sm">${unit(v)}</span></span></li>`).join('')}</ul>
@@ -355,6 +355,7 @@
     S.reqs.unshift({ id: Date.now().toString(36), at: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), date: S.date, city: S.city, guests: S.guests, name: $('qn').value.trim(), email: $('qe').value.trim(), note: $('qt').value.trim(), items });
     S.form.t = ''; ok = false; S.sup = items[0].id; S.month = S.date.slice(0, 7); toast(`${items.length} tedarikçiye istek iletildi`); location.hash = 'teklifler';
   });
+  const credits = () => { if (location.hash === '#fotograflar') { $('fotograflar').open = true; $('fotograflar').scrollIntoView(); } }; addEventListener('hashchange', credits); credits();
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && !VIEWS.includes(h)) return; dlg = pop = null; sheet = false; if ($('toast').querySelector('button')) hush(); $('nav').classList.remove('open'); $('burger').setAttribute('aria-expanded', false); render(); scrollTo({ top: 0, behavior: 'instant' }); });
   const io = new IntersectionObserver(([x]) => { heroOut = !x.isIntersecting; $('mini').classList.toggle('lg:flex', heroOut && view() === 'planla'); }, { rootMargin: '-80px 0px 0px' }); io.observe($('ask'));
 
