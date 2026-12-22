@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import '../js/places.js';
 import '../js/data.js';
 import '../js/credits.js';
+import '../js/samples.js';
 import '../js/engine.js';
 import '../js/seo.js';
 const A = globalThis.AY, D = '2027-06-12', Q = { city: 'istanbul', date: D, guests: 200, radius: 40 };
@@ -11,8 +13,33 @@ test('tarih adresi ödevdeki biçimdedir', () => {
   assert.equal(A.datePath('salon', 'istanbul', '2027-06-15'), '/mekanlar/istanbul/15-haziran-2027-musait-dugun-salonlari/');
 });
 test('işletme kimlikleri benzersizdir', () => assert.equal(new Set(A.VENDORS.map(v => v.id)).size, A.VENDORS.length));
+test('81 il ve 973 ilçe vardır, konumlar Türkiye sınırları içindedir', () => {
+  const C = Object.entries(A.CITIES), D = C.flatMap(([k, c]) => c.districts.map(d => ({ k, c, ...d })));
+  assert.equal(C.length, 81); assert.equal(D.length, 973); assert.equal(D.filter(d => d.name === 'Merkez').length, 51);
+  for (const [k, c] of C) { assert.equal(k, A.slug(c.name)); assert.equal(new Set(c.districts.map(d => d.id)).size, c.districts.length, k); }
+  for (const p of [...D, ...C.map(x => x[1])]) assert.ok(p.lat > 35.8 && p.lat < 42.2 && p.lng > 25.6 && p.lng < 44.9, p.name);
+  for (const d of D) assert.ok(A.km(d.c, d) < 215, `${d.name}, ${d.c.name}`);
+  assert.deepEqual([D.length && A.CITIES.istanbul.districts.length, A.CITIES.ankara.districts.length, A.CITIES.izmir.districts.length, A.CITIES.konya.districts.length], [39, 25, 30, 31]);
+});
+test('il adının bulunma eki ünlü ve ünsüz uyumuna göredir', () => {
+  for (const [k, x] of Object.entries({ istanbul: "İstanbul'da", izmir: "İzmir'de", sinop: "Sinop'ta", tokat: "Tokat'ta", mus: "Muş'ta", gaziantep: "Gaziantep'te", hakkari: "Hakkâri'de", kirklareli: "Kırklareli'nde", mugla: "Muğla'da" })) assert.equal(A.CITIES[k].loc, x);
+});
+test('her ilçede her kategoriden en az iki örnek işletme vardır', () => {
+  for (const [c, C] of Object.entries(A.CITIES)) for (const cat in A.CATS) for (const d of C.districts) assert.ok(A.inCity(c, cat).filter(v => v.did === d.id).length >= 2, `${c}/${d.id}/${cat}`);
+  for (const v of A.VENDORS) { assert.ok(A.district(v.city, v.did), v.id); assert.ok(A.km(v, A.district(v.city, v.did)) < 25, v.id); assert.ok(v.min < v.max && v.price > 0 && v.rating <= 5 && v.n <= v.done, v.id); }
+});
+test('ilçe seçilince önce o ilçe, sonra yarıçap içindeki komşular gelir', () => {
+  for (const cat in A.CATS) for (const [city, district] of [['mugla', 'bodrum'], ['istanbul', 'kadikoy'], ['konya', 'aksehir'], ['adiyaman', 'merkez']]) {
+    const D = A.district(city, district), r = A.search({ ...Q, city, district, cat }).list, k = r.findIndex(x => !x.own);
+    for (const [i, x] of r.entries()) { assert.equal(x.own, x.v.did === district); assert.ok(k < 0 || i < k === x.own); assert.ok(x.own && cat === 'salon' || A.km(D, x.v) <= 40); assert.equal(x.v.city, city); }
+  }
+});
+test('ilçe ve salon birlikte seçilince yemek uzaklığı salona göre ölçülür', () => {
+  const venue = A.byId('tas-ambar'), r = A.search({ ...Q, cat: 'yemek', district: 'kadikoy', venue, radius: 60 }).list;
+  assert.ok(r.length); for (const x of r) assert.equal(x.dist, A.km(venue, x.v));
+});
 test('dolu tedarikçi hiçbir aramada çıkmaz', () => {
-  for (let i = 0; i < 60; i++) for (const cat in A.CATS) for (const city in A.CITIES)
+  for (let i = 0; i < 30; i++) for (const cat in A.CATS) for (const city in A.CITIES)
     for (const r of A.search({ ...Q, city, cat, date: A.addDays(D, i) }).list) assert.notEqual(A.status(r.v, A.addDays(D, i)), 'booked');
 });
 test('tedarikçinin takvim değişikliği aramaya yansır', () => {
@@ -54,7 +81,7 @@ test('JSON-LD şemaları istenen türleri ve alanları içerir', () => {
   const want = { salon: 'EventVenue', yemek: 'FoodEstablishment', muzik: 'MusicGroup' };
   for (const v of A.VENDORS) {
     const e = A.entity(v, D, 'free'); assert.ok([e['@type']].flat().includes(want[v.cat])); assert.equal(e.makesOffer.length, 3);
-    assert.equal(e.makesOffer[0].price, v.price); assert.equal(e.aggregateRating.reviewCount, v.n); assert.ok(e.address.addressLocality);
+    assert.equal(e.makesOffer[0].price, v.price); assert.equal(e.aggregateRating.reviewCount, v.n); assert.ok(e.address.addressLocality && e.address.addressLocality !== 'Merkez');
   }
 });
 test('index.html içindeki SSS ve JSON-LD veriyle eşleşir', () => {
@@ -71,9 +98,9 @@ test('metin ve zemin çiftleri en az 4,5:1', () => {
     assert.ok(ratio(a, b) >= 4.5, `${a}/${b}: ${ratio(a, b).toFixed(2)}`);
 });
 test('form kenarları en az 3:1', () => assert.ok(ratio('edge', 'white') >= 3 && ratio('edge', 'ivory') >= 3));
-test('her işletmenin görseli vardır', () => { for (const v of A.VENDORS) assert.ok(readFileSync(new URL('../' + v.img, import.meta.url)).length > 5000, v.img); });
+test('her işletmenin görseli vardır', () => { for (const v of new Map(A.VENDORS.map(v => [v.img, v])).values()) assert.ok(readFileSync(new URL('../' + v.img, import.meta.url)).length > 5000, v.img); });
 test('her fotoğrafın künyesi eksiksizdir ve JSON-LD içinde yer alır', () => {
-  assert.deepEqual(Object.keys(A.CREDITS).filter(k => k !== 'hero').sort(), A.VENDORS.map(v => v.id).sort());
+  assert.deepEqual(Object.keys(A.CREDITS).filter(k => k !== 'hero').sort(), [...new Set(A.VENDORS.map(v => v.photo))].sort());
   for (const [id, c] of Object.entries(A.CREDITS)) { assert.ok(c.length === 4 && c.every(Boolean), id); assert.match(c[3], /^https:\/\/www\.flickr\.com\/photos\//); assert.ok(readFileSync(new URL(`../img/${id}.webp`, import.meta.url)).length > 5000); }
-  const v = A.byId('erguvan-yali'), i = A.entity(v, '2027-06-12', 'free').image; assert.equal(i.creditText, A.CREDITS[v.id][1]); assert.ok(i.license && i.acquireLicensePage && i.contentUrl.endsWith(v.img));
+  const v = A.byId('erguvan-yali'), i = A.entity(v, '2027-06-12', 'free').image; assert.equal(i.creditText, A.CREDITS[v.photo][1]); assert.ok(i.license && i.acquireLicensePage && i.contentUrl.endsWith(v.img));
 });

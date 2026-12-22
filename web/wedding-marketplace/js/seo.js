@@ -25,7 +25,7 @@ globalThis.AY = globalThis.AY || {};
     const c = AY.CATS[v.cat];
     return {
       path: vendorPath(v), h1: v.name, image: '/' + v.img,
-      title: `${v.name}, ${v.district} ${AY.CITIES[v.city].name}: Fiyat ve Müsaitlik | Ayrıca`,
+      title: `${v.name}, ${AY.placeName(v.city, v.district)}: Fiyat ve Müsaitlik | Ayrıca`,
       desc: `${v.desc} ${cap(c.unit)} ${AY.tl(v.price)} fiyattan başlar. ${v.n} yorumda ${v.rating.toLocaleString('tr-TR')} puan.`,
     };
   };
@@ -33,13 +33,13 @@ globalThis.AY = globalThis.AY || {};
   /* Fotoğraf künyesi: görünen satır ve JSON-LD. CC BY 2.0 fotoğrafçının adını, kaynağı ve lisansı göstermeyi şart koşar. */
   const LICENSE = 'https://creativecommons.org/licenses/by/2.0/', esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const link = (href, t) => `<a class="underline underline-offset-4" href="${esc(href)}" target="_blank" rel="noopener">${esc(t)}</a>`;
-  const creditHtml = id => { const [, by, , src] = AY.CREDITS[id]; return `Temsili fotoğraf: ${link(src, by)}, ${link(LICENSE, 'CC BY 2.0')}`; };
-  const creditList = () => Object.entries(AY.CREDITS).map(([id, [, by, title, src]]) => `<li>${id === 'hero' ? 'Kapak' : AY.byId(id).name}: ${link(src, title)}, ${esc(by)}</li>`).join('\n');
-  const photoLd = v => { const [seen, by, , src] = AY.CREDITS[v.id]; return { '@type': 'ImageObject', contentUrl: ORIGIN + '/' + v.img, caption: seen, creditText: by, creator: { '@type': 'Person', name: by }, copyrightNotice: by, license: LICENSE, acquireLicensePage: src }; };
+  const creditHtml = v => { const [, by, , src] = AY.CREDITS[v.photo]; return `Temsili fotoğraf: ${link(src, by)}, ${link(LICENSE, 'CC BY 2.0')}`; };
+  const creditList = () => Object.entries(AY.CREDITS).map(([id, [, by, title, src]]) => `<li>${id === 'hero' ? 'Kapak' : AY.byId(id)?.name || AY.CREDITS[id][0]}: ${link(src, title)}, ${esc(by)}</li>`).join('\n');
+  const photoLd = v => { const [seen, by, , src] = AY.CREDITS[v.photo]; return { '@type': 'ImageObject', contentUrl: ORIGIN + '/' + v.img, caption: seen, creditText: by, creator: { '@type': 'Person', name: by }, copyrightNotice: by, license: LICENSE, acquireLicensePage: src }; };
 
   const base = v => ({
     '@id': ORIGIN + vendorPath(v) + '#isletme', name: v.name, url: ORIGIN + vendorPath(v), image: photoLd(v), description: v.desc,
-    address: { '@type': 'PostalAddress', addressLocality: v.district, addressRegion: AY.CITIES[v.city].name, addressCountry: 'TR' },
+    address: { '@type': 'PostalAddress', addressLocality: v.district === 'Merkez' ? AY.CITIES[v.city].name : v.district, addressRegion: AY.CITIES[v.city].name, addressCountry: 'TR' },
   });
   const rating = v => ({ aggregateRating: { '@type': 'AggregateRating', ratingValue: v.rating, reviewCount: v.n, bestRating: 5, worstRating: 1 } });
   const area = v => ({ areaServed: { '@type': 'GeoCircle', geoMidpoint: { '@type': 'GeoCoordinates', latitude: v.lat, longitude: v.lng }, geoRadius: v.maxKm * 1000 } });
@@ -74,11 +74,12 @@ globalThis.AY = globalThis.AY || {};
   const graph = (...g) => ({ '@context': 'https://schema.org', '@graph': g });
 
   const faqLd = (items = AY.FAQ) => ({ '@type': 'FAQPage', '@id': ORIGIN + '/#sss', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  /* Tarihsiz uzun listede yalnızca ad ve adres yazılır; ayrıntı her işletmenin kendi sayfasındadır. */
   const listLd = (cat, city, date, rows) => {
-    const m = listMeta(cat, city, date, rows);
+    const m = listMeta(cat, city, date, rows), brief = !date && rows.length > 20;
     return graph(
       { '@type': 'CollectionPage', '@id': ORIGIN + m.path, url: ORIGIN + m.path, name: m.h1, description: m.desc, inLanguage: 'tr-TR', isPartOf: { '@id': ORIGIN + '/#site' } },
-      { '@type': 'ItemList', name: m.h1, numberOfItems: rows.length, itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, item: entity(r.v, date, r.st) })) },
+      { '@type': 'ItemList', name: m.h1, numberOfItems: rows.length, itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, ...(brief ? { name: r.v.name, url: ORIGIN + vendorPath(r.v) } : { item: entity(r.v, date, r.st) }) })) },
       crumbs([...crumbParts(cat, city), ...(date ? [[AY.trDate(date), m.path]] : [])]),
     );
   };
@@ -95,7 +96,7 @@ globalThis.AY = globalThis.AY || {};
   });
 
   /* <script> içine gömülürken etiket kapanmasını engeller */
-  const ldText = o => JSON.stringify(o, null, 2).replace(/</g, '\\u003c');
+  const ldText = (o, gap = 2) => JSON.stringify(o, null, gap).replace(/</g, '\\u003c');
 
   Object.assign(AY, { ORIGIN, cityPath, datePath, vendorPath, listMeta, vendorMeta, homeMeta, entity, faqLd, listLd, vendorLd, homeLd, ldText, creditHtml, creditList, LICENSE });
 }

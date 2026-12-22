@@ -106,6 +106,7 @@
   /* arama çubuğu */
   .seg { @apply relative flex min-h-16 flex-1 flex-col justify-center rounded-full px-7 text-left transition hover:bg-sand aria-expanded:bg-white aria-expanded:shadow-md }
   .seg small { @apply text-sm font-semibold text-ink } .seg span { @apply truncate text-[15px] text-mute }
+  .opt { @apply flex min-h-14 w-full flex-col justify-center rounded-xl px-3 py-1.5 text-left transition hover:bg-sand focus-visible:-outline-offset-3 aria-pressed:bg-mist } .opt b { @apply leading-snug } .opt span { @apply text-sm }
   .pop { @apply absolute z-50 rounded-3xl bg-white p-5 shadow-lg sm:p-7 }
 
   /* adım sekmeleri */

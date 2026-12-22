@@ -1,6 +1,6 @@
 # Ayrıca: düğünü ayrı ayrı planlama platformu
 
-Tarih, şehir ve kişi sayısı girin; o gün müsait düğün salonlarını, yemek firmalarını ve müzik ekiplerini görün. Üçünü tek planda toplayın, toplam bütçeyi izleyin, hepsinden bir kerede teklif isteyin.
+Tarih, il, ilçe ve kişi sayısı girin; o gün müsait düğün salonlarını, yemek firmalarını ve müzik ekiplerini görün. 81 il ve 973 ilçenin hepsi seçilebilir. Üçünü tek planda toplayın, toplam bütçeyi izleyin, hepsinden bir kerede teklif isteyin.
 
 HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda durur, siteyi açmak için kurulum gerekmez.
 
@@ -13,7 +13,7 @@ HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda
 
 ## Beş dakikalık sunum akışı
 
-1. Arama çubuğunda **Tarih** alanını açın; günlerin altındaki müsait salon sayılarını gösterin. Şehir ve kişi sayısını seçip **Müsaitleri Bul** düğmesine basın.
+1. Arama çubuğunda **Tarih** alanını açın; günlerin altındaki müsait salon sayılarını gösterin. **İl** alanına "bodrum" yazın: ilçe adıyla da bulunduğunu gösterin. Kişi sayısını seçip **Müsaitleri Bul** düğmesine basın.
 2. Bir salonda **Pakete Ekle** düğmesine basın, sonra **Düğün Planım** içinde **Salona en uygun ikiliyi bul** ile yemeği ve müziği tamamlayın.
 3. Misafir sayısını artı düğmesiyle değiştirip toplamı izleyin. 400 yapınca kapasite uyarısı çıkar, onay düğmesi kapanır.
 4. Bir iki karta kalp verin, **Teklifleri Karşılaştır & Onayla** ile yan yana bakın ve teklif isteyin.
@@ -30,7 +30,9 @@ HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda
 
 | Dosya | İş |
 |---|---|
-| `js/data.js` | Örnek tedarikçiler, filtreler, SSS |
+| `js/places.js` | 81 il ve 973 ilçe, koordinatlarıyla |
+| `js/data.js` | Elle yazılmış 40 örnek tedarikçi, filtreler, SSS |
+| `js/samples.js` | Bütün ilçelere örnek tedarikçi üretir |
 | `js/credits.js` | Fotoğraf künyeleri ve alt metinleri |
 | `js/engine.js` | Müsaitlik, mesafe, bütçe, çakışma, eşleştirme |
 | `js/seo.js` | Meta etiketleri ve JSON-LD |
@@ -47,4 +49,6 @@ Fotoğraflar gerçektir: Google Open Images arşivinden seçilmiş, CC BY 2.0 li
 
 Bir fotoğrafı değiştirmek için `img/` içindeki aynı adlı dosyayı (960×720 WebP) değiştirin, `js/credits.js` içindeki satırını düzeltin ve `npm run build` çalıştırın.
 
-Okul projesidir. İşletmeler, fiyatlar, puanlar ve yorumlar kurgudur; gerçek mesaj gönderilmez. Bu yüzden sayfalar `noindex` etiketi taşır.
+İlçe adları [turkey-neighbourhoods](https://www.npmjs.com/package/turkey-neighbourhoods) (MIT) paketinden, koordinatlar [GeoNames](https://www.geonames.org/) (CC BY 4.0) veritabanından alındı; 55 ilçenin konumu elle tamamlandı. Konumlar yaklaşıktır, uzaklıklar kuş uçuşudur.
+
+Okul projesidir. İşletmelerin 40'ı elle yazıldı, kalanı `js/samples.js` tarafından üretildi; aynı fotoğraf birden çok işletmede görünür. İşletmeler, fiyatlar, puanlar ve yorumlar kurgudur; gerçek mesaj gönderilmez. Bu yüzden sayfalar `noindex` etiketi taşır.

@@ -3,9 +3,7 @@ globalThis.AY = globalThis.AY || {};
 {
   const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-  const TR = { ı: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a', î: 'i', û: 'u' };
-
-  const slug = s => s.toLocaleLowerCase('tr').replace(/[ışğüöçâîû]/g, c => TR[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const { slug } = AY; // places.js
   const parse = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
@@ -14,8 +12,16 @@ globalThis.AY = globalThis.AY || {};
   const tl = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && iso(parse(s)) === s;
 
-  for (const v of AY.VENDORS) { v.id = slug(v.name); v.img = `img/${v.id}.webp`; }
-  const byId = id => AY.VENDORS.find(v => v.id === id);
+  /* Kimlik, il ve kategori dizinleri: binlerce işletmede arama yalnızca seçilen ilin listesini gezer. */
+  const IDS = new Map(), CITY = {};
+  for (const v of AY.VENDORS) {
+    v.id ||= slug(v.name); v.photo ||= v.id; v.img = `img/${v.photo}.webp`; v.did = slug(v.district);
+    IDS.set(v.id, v); ((CITY[v.city] ||= {})[v.cat] ||= []).push(v);
+  }
+  const byId = id => IDS.get(id), inCity = (city, cat) => CITY[city]?.[cat] || [];
+  const district = (city, id) => AY.CITIES[city]?.districts.find(d => d.id === id);
+  /* "Bodrum, Muğla"; merkez ilçede "Adıyaman Merkez" */
+  const placeName = (city, d) => !d ? AY.CITIES[city].name : d === 'Merkez' ? `${AY.CITIES[city].name} Merkez` : `${d}, ${AY.CITIES[city].name}`;
 
   /* Örnek takvim: aynı tedarikçi ve tarih her zaman aynı durumu verir. */
   const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
@@ -59,19 +65,20 @@ globalThis.AY = globalThis.AY || {};
     yanit: (a, b) => a.v.resp - b.v.resp,
   };
 
-  /* Listeleme. q: { cat, city, date, guests, radius, venue, filters, maxPrice, holds, verified, sort, ov } */
+  /* Listeleme. q: { cat, city, district, date, guests, radius, venue, filters, maxPrice, holds, verified, sort, ov }
+     İlçe seçiliyse önce o ilçedekiler (own), sonra yarıçap içindeki komşu ilçeler gelir. Uzaklık, yemek ve müzikte seçilen
+     salona, salon yoksa ilçe ya da il merkezine göre ölçülür. */
   const search = q => {
-    const anchor = q.venue || AY.CITIES[q.city], list = [], out = { dolu: 0, kapasite: 0, uzak: 0, filtre: 0 };
-    for (const v of AY.VENDORS) {
-      if (v.cat !== q.cat || v.city !== q.city) continue;
-      const dist = km(anchor, v), st = status(v, q.date, q.ov);
+    const D = district(q.city, q.district), anchor = q.cat !== 'salon' && q.venue || D || AY.CITIES[q.city], list = [], out = { dolu: 0, kapasite: 0, uzak: 0, filtre: 0 };
+    for (const v of inCity(q.city, q.cat)) {
+      const dist = km(anchor, v), st = status(v, q.date, q.ov), own = !D || v.did === D.id;
       if (q.guests < v.min || q.guests > v.max) { out.kapasite++; continue; }
-      if (v.cat !== 'salon' && (dist > q.radius || dist > v.maxKm)) { out.uzak++; continue; }
+      if (v.cat === 'salon' ? !own && dist > q.radius : dist > q.radius || dist > v.maxKm) { out.uzak++; continue; }
       if (st === 'booked') { out.dolu++; continue; }
       if (st === 'hold' && q.holds === false || q.verified && !v.verified || q.maxPrice && v.price > q.maxPrice || !matches(v, q.filters)) { out.filtre++; continue; }
-      list.push({ v, st, dist });
+      list.push({ v, st, dist, own });
     }
-    list.sort(SORT[q.sort] || SORT.onerilen);
+    const by = SORT[q.sort] || SORT.onerilen; list.sort((a, b) => b.own - a.own || by(a, b));
     return { list, out };
   };
 
@@ -107,7 +114,7 @@ globalThis.AY = globalThis.AY || {};
   const transition = (from, action) => NEXT[from]?.[action] || null;
 
   /* Şehir ve kategoriye göre fiyat aralığı */
-  const range = (city, cat) => { const p = AY.VENDORS.filter(v => v.city === city && v.cat === cat).map(v => v.price); return { min: Math.min(...p), max: Math.max(...p), n: p.length }; };
+  const range = (city, cat) => { const p = inCity(city, cat).map(v => v.price); return { min: Math.min(...p), max: Math.max(...p), n: p.length }; };
 
-  Object.assign(AY, { MONTHS, DAYS, slug, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, transition, range });
+  Object.assign(AY, { MONTHS, DAYS, inCity, district, placeName, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, transition, range });
 }

@@ -1,6 +1,6 @@
 # Ayrıca: teknik şartname
 
-Düğün salonunu, yemeği ve müziği **ayrı ayrı** seçmek isteyen çiftler için pazaryeri. Çift tarih, şehir ve kişi sayısı girer; sistem o gün müsait tedarikçileri listeler, üç kalemi tek sepette toplar ve hepsine tek seferde teklif isteği gönderir.
+Düğün salonunu, yemeği ve müziği **ayrı ayrı** seçmek isteyen çiftler için pazaryeri. Çift tarih, il, ilçe ve kişi sayısı girer; sistem o gün müsait tedarikçileri listeler, üç kalemi tek sepette toplar ve hepsine tek seferde teklif isteği gönderir.
 
 "Ayrıca" çalışma adıdır. SEO ve AEO ayrıntıları: [SEO-AEO.md](SEO-AEO.md).
 
@@ -11,7 +11,7 @@ Düğün salonunu, yemeği ve müziği **ayrı ayrı** seçmek isteyen çiftler 
 | Müsaitlik, filtre, yarıçap, bütçe, çakışma denetimi | Çalışıyor (`js/engine.js`) | Aynı kurallar API ve veritabanında |
 | Teklif isteği, tedarikçi teyidi, opsiyon, rezervasyon | Tek tarayıcıda uçtan uca çalışıyor | Hesap, bildirim ve e-posta ile |
 | Opsiyonun 72 saat sonra düşmesi | Durum makinesinde tanımlı, zamanlayıcı yok | Zamanlanmış iş |
-| Tedarikçiler, fiyatlar, puanlar, yorumlar | Kurgu, 40 işletme | Doğrulanmış işletme kaydı |
+| Tedarikçiler, fiyatlar, puanlar, yorumlar | Kurgu: 40'ı elle yazıldı, 7 binden fazlası 973 ilçeye üretildi (`js/samples.js`) | Doğrulanmış işletme kaydı |
 | Statik SEO sayfaları, JSON-LD, site haritası | Üretiliyor (`npm run build`) | Sunucu tarafında üretilir |
 | Ödeme ve kapora | Yok | 2. aşama |
 
@@ -95,12 +95,15 @@ Renk tek başına kullanılmaz: biçim de değişir, geniş ekranda her günde d
 
 ### Arama sırası
 
-1. Şehir ve kategori
+1. İl ve kategori
 2. Kapasite: `min ≤ misafir ≤ max`
-3. Yemek ve müzik için mesafe: `mesafe ≤ min(kullanıcı yarıçapı, tedarikçinin hizmet alanı)`. Merkez, seçili salondur; salon yoksa şehir merkezi.
+3. Yemek ve müzik için mesafe: `mesafe ≤ min(kullanıcı yarıçapı, tedarikçinin hizmet alanı)`. Merkez, seçili salondur; salon yoksa ilçe merkezi, ilçe de seçilmediyse il merkezi.
+   Salonda mesafe yalnızca ilçe seçilince uygulanır: ilçedeki salonların hepsi, komşu ilçelerden yarıçap içindekiler gelir.
 4. Tarih durumu: dolu olan elenir
 5. Kategori filtreleri. Tarz, menü ve müzik türünde seçeneklerden biri yeter; diyet, alan ve olanaklarda hepsi aranır.
-6. Sıralama: önce müsait, sonra puan ve yorum sayısı
+6. Sıralama: önce seçilen ilçe, sonra müsait olanlar, sonra puan ve yorum sayısı
+
+Bir ilçede o gün boş işletme kalmadıysa liste boş gösterilmez; durum yazılır ve komşu ilçeler uzaklıklarıyla sıralanır.
 
 ### SQL karşılığı
 
@@ -161,10 +164,11 @@ erDiagram
 
 | Tablo | Önemli alanlar |
 |---|---|
-| `vendors` | category, name, slug, city, district, geo, min_guests, max_guests, service_km, base_price, attrs (jsonb), allows_outside_vendors, cancel_policy, published |
+| `provinces`, `districts` | Resmi 81 il ve 973 ilçe: name, slug, geo (merkez noktası). İlçe adı tekil değildir, anahtar il + ilçedir |
+| `vendors` | category, name, slug, district_id, geo, min_guests, max_guests, service_km, base_price, attrs (jsonb), allows_outside_vendors, cancel_policy, published |
 | `packages` | vendor_id, name, includes, price, unit (`event` / `person`) |
 | `availability` | vendor_id, day, slot, status, hold_request_id, hold_until |
-| `requests` | user_id, day, city, guests, note, created_at |
+| `requests` | user_id, day, province_id, district_id (boş olabilir), guests, note, created_at |
 | `request_items` | request_id, vendor_id, package_id, role (`secim` / `aday`), status, quoted_price, answered_at |
 | `bookings` | request_item_id, deposit, contract_url, cancelled_at |
 | `reviews` | booking_id, rating, text. Rezervasyonu olmayan yorum yazamaz |
@@ -176,7 +180,7 @@ erDiagram
 
 | Uç nokta | İş |
 |---|---|
-| `GET /api/v1/search?cat=&city=&date=&guests=&venue=&radius=&…` | Liste ve gizlenen sayıları |
+| `GET /api/v1/search?cat=&city=&district=&date=&guests=&venue=&radius=&…` | Liste ve gizlenen sayıları |
 | `GET /api/v1/search/days?city=&from=&to=&guests=` | Yakın tarihler şeridi |
 | `GET /api/v1/vendors/{slug}` | Profil, paketler, yorumlar |
 | `GET /api/v1/vendors/{id}/calendar?month=2027-06` | Aylık durum. Neden dolu olduğu dışarı verilmez |
@@ -191,14 +195,15 @@ erDiagram
 | Adres | İçerik | Dizine açık |
 |---|---|---|
 | `/` | Arama, liste, sepet, fiyat tablosu, SSS | Evet |
-| `/mekanlar/istanbul/` | Şehirdeki bütün salonlar | Evet |
+| `/iller/` | 81 il, her birinin üç listesine bağlantı | Evet |
+| `/mekanlar/istanbul/` | İldeki bütün salonlar, ilçe bağlantıları | Evet |
 | `/mekanlar/istanbul/15-haziran-2027-musait-dugun-salonlari/` | O gün uygun olanlar | En az 3 müsait seçenek varsa |
 | `/mekanlar/istanbul/erguvan-yali/` | Salon profili | Evet |
 | `/yemek/…`, `/muzik/…` | Aynı yapı | Aynı kural |
 | Karşılaştırma, teklifler | Kişiye özel | Hayır |
 | `/panel/` | Tedarikçi paneli | Hayır |
 
-Ana ekran sırası: arama çubuğu (tarih, şehir, kişi), üç numaralı adım, filtre + liste + Düğün Planım. Plan masaüstünde sağda, telefonda altta sabittir. Renk, yazı tipi ve bileşen kararları [TASARIM.md](TASARIM.md) belgesindedir.
+Ana ekran sırası: arama çubuğu (tarih, il, ilçe, kişi), üç numaralı adım, filtre + liste + Düğün Planım. Plan masaüstünde sağda, telefonda altta sabittir. Renk, yazı tipi ve bileşen kararları [TASARIM.md](TASARIM.md) belgesindedir.
 
 ## 10. Tedarikçi paneli
 

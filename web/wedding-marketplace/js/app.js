@@ -15,21 +15,24 @@
     return A.iso(d);
   };
   /* cand: favoriler. Kalp ile eklenir, karşılaştırmada yan yana durur, istenirse teklif onlara da gider. */
-  let S = { city: 'istanbul', date: defDate(), guests: 200, budget: 0, cat: 'salon', radius: 40, holds: true, verified: false, sort: 'onerilen', filters: { salon: {}, yemek: {}, muzik: {} }, maxPrice: {}, cart: {}, cand: { salon: [], yemek: [], muzik: [] }, ov: {}, reqs: [], form: {}, sup: 'cinaralti-bahce', month: '', seo: 'tarih-salon' };
-  let dlg = null, pop = null, touched = false, just = null, ok = false, shown = 0, sheet = false;
+  let S = { city: 'istanbul', district: '', date: defDate(), guests: 200, budget: 0, cat: 'salon', radius: 40, holds: true, verified: false, sort: 'onerilen', filters: { salon: {}, yemek: {}, muzik: {} }, maxPrice: {}, cart: {}, cand: { salon: [], yemek: [], muzik: [] }, ov: {}, reqs: [], form: {}, sup: 'cinaralti-bahce', month: '', seo: 'tarih-salon' };
+  let dlg = null, pop = null, touched = false, just = null, ok = false, shown = 0, sheet = false, more = 12, asked = '';
   try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) { S = { ...S, ...old }; } } catch { /* depolama kapalı olabilir */ }
   if (!A.isDate(S.date) || S.date < today) S.date = defDate();
+  if (!A.CITIES[S.city]) S.city = 'istanbul';
   for (const c of CATS) { if (S.cart[c] && !A.byId(S.cart[c].id)) delete S.cart[c]; S.cand[c] = (S.cand[c] || []).filter(A.byId); }
-  { // Statik sayfalardan gelen bağlantı: ?sehir=izmir&tarih=2027-06-12&kisi=150&kategori=yemek&sec=ege-otlari
+  { // Statik sayfalardan gelen bağlantı: ?sehir=izmir&ilce=urla&tarih=2027-06-12&kisi=150&kategori=yemek&sec=ege-otlari
     const q = new URLSearchParams(location.search), g = +q.get('kisi');
-    if (A.CITIES[q.get('sehir')]) { if (q.get('sehir') !== S.city) S.cart = {}; S.city = q.get('sehir'); }
+    if (A.CITIES[q.get('sehir')]) { if (q.get('sehir') !== S.city) { S.cart = {}; S.cand = { salon: [], yemek: [], muzik: [] }; } S.city = q.get('sehir'); S.district = q.get('ilce') || ''; }
     if (A.isDate(q.get('tarih')) && q.get('tarih') >= today) S.date = q.get('tarih');
     if (g >= 20 && g <= 1500) S.guests = g;
     if (A.CATS[q.get('kategori')]) S.cat = q.get('kategori');
-    const v = A.byId(q.get('sec')); if (v) { S.cart[v.cat] = { id: v.id, pkg: 0 }; S.cat = v.cat; }
+    const v = A.byId(q.get('sec')); if (v && v.city === S.city) { S.cart[v.cat] = { id: v.id, pkg: 0 }; S.cat = v.cat; }
+    if (!A.district(S.city, S.district)) S.district = '';
   }
+  const dName = () => A.district(S.city, S.district)?.name || '', where = () => A.placeName(S.city, dName()), hub = () => dName() && dName() !== 'Merkez' ? dName() : A.CITIES[S.city].name;
 
-  const query = (cat = S.cat) => ({ cat, city: S.city, date: S.date, guests: S.guests, radius: S.radius, venue: S.cart.salon && A.byId(S.cart.salon.id).city === S.city ? A.byId(S.cart.salon.id) : null, filters: S.filters[cat], maxPrice: S.maxPrice[cat], holds: S.holds, verified: S.verified, sort: S.sort, ov: S.ov, budget: S.budget });
+  const query = (cat = S.cat) => ({ cat, city: S.city, district: S.district, date: S.date, guests: S.guests, radius: S.radius, venue: S.cart.salon && A.byId(S.cart.salon.id).city === S.city ? A.byId(S.cart.salon.id) : null, filters: S.filters[cat], maxPrice: S.maxPrice[cat], holds: S.holds, verified: S.verified, sort: S.sort, ov: S.ov, budget: S.budget });
   const plainQ = (cat, x) => ({ ...query(cat), filters: {}, maxPrice: 0, verified: false, holds: true, ...x });
   const freeCount = (cat, x) => A.search(plainQ(cat, x)).list.filter(r => r.st === 'free').length;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* yok say */ } };
@@ -43,7 +46,7 @@
   const cap = v => v.cat === 'muzik' ? '' : `${v.min}-${v.max} kişi`;
   const tags = v => v.cat === 'salon' ? [...v.style, ...v.space, ...v.perks] : v.cat === 'yemek' ? [...v.menu, ...v.diet] : [...v.kind, ...v.genre, ...v.sound];
   const stars = v => `<span class="inline-flex items-center gap-1 whitespace-nowrap text-[15px]">${ico('star', 'text-gold')}<b class="num">${n1(v.rating)}</b><span class="num">(${v.n})</span></span>`;
-  const alt = v => `${v.name}: ${A.CREDITS[v.id][0]} (temsili görsel)`;
+  const alt = v => `${v.name}: ${A.CREDITS[v.photo][0]} (temsili görsel)`;
   const img = (v, c) => `<img src="${v.img}" width="960" height="720" loading="lazy" decoding="async" alt="${esc(alt(v))}" class="${c}">`;
   const thumb = (v, c = 'size-14') => `<img src="${v.img}" width="112" height="112" alt="" class="${c} flex-none rounded-xl object-cover">`;
   const stepper = (k, c = '') => `<span class="inline-flex items-center gap-2 ${c}"><button type="button" class="round" data-act="g" data-v="-10" data-k="${k}-" aria-label="10 misafir azalt" ${S.guests <= 20 ? 'disabled' : ''}>${ico('minus')}</button><b class="num w-12 text-center text-lg">${S.guests}</b><button type="button" class="round" data-act="g" data-v="10" data-k="${k}+" aria-label="10 misafir artır" ${S.guests >= 1500 ? 'disabled' : ''}>${ico('plus')}</button></span>`;
@@ -60,18 +63,34 @@
   /* ---- Arama çubuğu ve açılır pencereleri ---- */
   const segs = () => {
     const seg = (k, t, v, c = '') => `<button type="button" class="seg ${c}" data-act="pop" data-v="${k}" data-k="seg-${k}" aria-haspopup="dialog" aria-expanded="${pop?.kind === k}" aria-controls="pop"><small>${t}</small><span>${v}</span></button>`, bar = '<i class="mx-4 h-px bg-line md:mx-0 md:h-8 md:w-px" aria-hidden="true"></i>';
-    $('segs').innerHTML = seg('date', 'Tarih', A.trDate(S.date, true), 'md:flex-[1.35]') + bar + seg('city', 'Şehir', A.CITIES[S.city].name) + bar + seg('guests', 'Kişi sayısı', `${S.guests} misafir`) +
-      `<button class="btn mt-1 min-h-14 md:mt-0 md:ml-2 md:min-h-16 md:rounded-full md:px-7">${ico('search')}Müsaitleri Bul</button>`;
-    $('mini').innerHTML = `<span>${A.trDate(S.date).slice(0, -5)}</span><i class="h-5 w-px bg-line"></i><span>${A.CITIES[S.city].name}</span><i class="h-5 w-px bg-line"></i><span class="num">${S.guests} kişi</span><span class="grid size-9 place-items-center rounded-full bg-gold text-ink">${ico('search')}</span><span class="sr-only">Aramayı düzenle</span>`;
+    $('segs').innerHTML = seg('date', 'Tarih', `${A.trDate(S.date)}<span class="md:max-lg:hidden"> ${A.DAYS[A.parse(S.date).getDay()]}</span>`, 'md:flex-[1.35]') + bar + `<div class="grid grid-cols-2 md:contents">${seg('city', 'İl', A.CITIES[S.city].name)}${bar.replace('mx-4', 'max-md:hidden')}${seg('district', 'İlçe', dName() || 'Tüm ilçeler')}</div>` + bar + seg('guests', 'Kişi sayısı', `${S.guests} misafir`) +
+      `<button class="btn mt-1 min-h-14 md:max-lg:w-full lg:mt-0 lg:ml-2 lg:min-h-16 lg:rounded-full lg:px-7">${ico('search')}Müsaitleri Bul</button>`;
+    $('mini').innerHTML = `<span>${A.trDate(S.date).slice(0, -5)}</span><i class="h-5 w-px bg-line"></i><span class="max-w-40 truncate">${hub()}</span><i class="h-5 w-px bg-line"></i><span class="num">${S.guests} kişi</span><span class="grid size-9 place-items-center rounded-full bg-gold text-ink">${ico('search')}</span><span class="sr-only">Aramayı düzenle</span>`;
+  };
+  /* İl ve ilçe listesi. Arama kutusu yerinde kalır, yazdıkça yalnızca #plist yenilenir. */
+  const has = (name, q) => { const s = A.slug(name); return s.startsWith(q) || s.includes('-' + q); };
+  const opt = (act, v, name, sub, on, k) => `<button type="button" class="opt" data-act="${act}" data-v="${v}" data-k="${k}" aria-pressed="${on}"><b>${name}</b><span>${sub}</span></button>`;
+  const places = () => {
+    const q = A.slug(pop.q || ''), n = (city, d, own) => { const r = A.search(plainQ('salon', { city, district: d })).list.filter(x => x.st === 'free'); return own ? r.filter(x => x.own).length : r.length; };
+    const free = x => x ? `${x} müsait salon` : 'Yakınındaki salonlar', C = Object.entries(A.CITIES), grid = (l, one) => `<div class="grid gap-x-2 ${one ? 'sm:grid-cols-2' : 'grid-cols-2'}">${l.join('')}</div>`, h = t => `<p class="px-3 pt-4 pb-1 text-sm font-semibold text-ink">${t}</p>`;
+    const none = `<p class="px-3 py-6">“${esc(pop.q || '')}” adında bir ${pop.kind === 'city' ? 'il veya ilçe' : 'ilçe'} bulunamadı.</p>`;
+    const city = ([k, c]) => opt('city', k, c.name, free(n(k)), k === S.city, 'ct' + k), dist = (k, d, name) => opt('district', `${k}/${d.id}`, name, free(n(k, d.id, 1)), k === S.city && d.id === S.district, `ds${k}-${d.id}`);
+    if (pop.kind === 'city') {
+      if (!q) return h('Büyük şehirler') + grid(A.BIG.map(k => city([k, A.CITIES[k]]))) + h('81 il, alfabetik') + grid(C.map(city).map(x => x.replace('data-k="ct', 'data-k="ca')));
+      const il = C.filter(([, c]) => has(c.name, q)), ilce = C.flatMap(([k, c]) => c.districts.filter(d => d.name !== 'Merkez' && has(d.name, q)).map(d => [k, d])).sort((a, b) => a[1].name.localeCompare(b[1].name, 'tr'));
+      return il.length + ilce.length ? (il.length ? h('İller') + grid(il.map(city)) : '') + (ilce.length ? h('İlçeler') + grid(ilce.slice(0, 40).map(([k, d]) => dist(k, d, A.placeName(k, d.name))), 1) + (ilce.length > 40 ? '<p class="px-3 py-3 text-sm">İlk 40 ilçe görünüyor. Daraltmak için yazmaya devam et.</p>' : '') : '') : none;
+    }
+    const D = A.CITIES[S.city].districts.filter(d => !q || has(d.name, q));
+    return (q ? '' : opt('district', S.city + '/', `Tüm ilçeler`, `${A.CITIES[S.city].name} geneli, ${free(n(S.city))}`, !S.district, 'ds')) + (D.length ? grid(D.map(d => dist(S.city, d, d.name))) : none);
   };
   const popup = () => {
     const p = $('pop'); $('hero').classList.toggle('max-md:z-50', !!pop); p.hidden = $('veil').hidden = !pop; if (!pop) return;
-    p.setAttribute('aria-label', { date: 'Düğün tarihini seç', city: 'Şehir seç', guests: 'Kişi sayısını seç' }[pop.kind]);
-    p.className = 'pop text-left ' + { date: 'md:left-0 md:top-full md:mt-3 md:w-full md:max-w-[780px]', city: 'md:left-1/2 md:top-full md:mt-3 md:w-[340px] md:-translate-x-1/3', guests: 'md:right-0 md:top-full md:mt-3 md:w-[400px]' }[pop.kind];
+    p.setAttribute('aria-label', { date: 'Düğün tarihini seç', city: 'İl seç', district: 'İlçe seç', guests: 'Kişi sayısını seç' }[pop.kind]);
+    p.className = 'pop text-left ' + { date: 'md:left-0 md:top-full md:mt-3 md:w-full md:max-w-[780px]', city: 'md:left-[12%] md:top-full md:mt-3 md:w-[480px]', district: 'md:left-1/2 md:top-full md:mt-3 md:w-[480px] md:-translate-x-1/3', guests: 'md:right-0 md:top-full md:mt-3 md:w-[400px]' }[pop.kind];
     if (pop.kind === 'date') {
       const cal = m => month(m, 'pick', (d, i) => { const n = d < today ? 0 : freeCount('salon', { date: d }); return `<button type="button" data-act="date" data-v="${d}" data-k="k${d}" aria-pressed="${d === S.date}" ${d < today || !n ? 'disabled' : ''}><span aria-hidden="true">${i}<small>${n || '-'}</small></span><span class="sr-only">${A.trDate(d, true)}, ${n} müsait salon</span></button>`; });
-      p.innerHTML = `${mNav(pop.month, 'p', 2)}<div class="grid gap-8 md:grid-cols-2"><div>${cal(pop.month)}</div><div class="hidden md:block">${cal(mAdd(pop.month, 1))}</div></div><p class="mt-4 text-sm">Günün altındaki sayı, ${A.CITIES[S.city].name} için ${S.guests} kişiye uygun müsait salon sayısıdır.</p>`;
-    } else if (pop.kind === 'city') p.innerHTML = `<div class="grid gap-1">${Object.entries(A.CITIES).map(([k, c]) => `<button type="button" class="flex min-h-16 items-center gap-4 rounded-2xl px-3 text-left transition hover:bg-sand aria-pressed:bg-mist" data-act="city" data-v="${k}" data-k="ct${k}" aria-pressed="${k === S.city}"><span class="grid size-11 place-items-center rounded-xl bg-sand text-sage">${ico('salon')}</span><span><b class="block">${c.name}</b><span class="text-sm">${freeCount('salon', { city: k, venue: null })} müsait salon</span></span></button>`).join('')}</div>`;
+      p.innerHTML = `${mNav(pop.month, 'p', 2)}<div class="grid gap-8 md:grid-cols-2"><div>${cal(pop.month)}</div><div class="hidden md:block">${cal(mAdd(pop.month, 1))}</div></div><p class="mt-4 text-sm">Günün altındaki sayı, ${where()} için ${S.guests} kişiye uygun müsait salon sayısıdır.</p>`;
+    } else if (pop.kind !== 'guests') p.innerHTML = `<label class="relative block"><span class="sr-only">${pop.kind === 'city' ? 'İl veya ilçe ara' : A.CITIES[S.city].name + ' ilçesi ara'}</span><span class="pointer-events-none absolute inset-y-0 left-4 grid place-items-center text-sage">${ico('search')}</span><input id="pq" type="text" class="field mt-0 pl-12" placeholder="${pop.kind === 'city' ? 'İl veya ilçe yaz' : 'İlçe yaz'}" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(pop.q || '')}"></label><div id="plist" class="-mx-2 relative mt-3 h-[58dvh] overflow-y-auto overscroll-contain md:h-auto md:max-h-[340px]">${places()}</div><p class="sr-only" role="status" id="pn"></p>`;
     else p.innerHTML = `<div class="flex items-center justify-between gap-4"><b>Kaç misafir?</b>${stepper('gp')}</div><label class="sr-only" for="gr">Misafir sayısı</label><input id="gr" type="range" min="20" max="800" step="10" value="${Math.min(800, S.guests)}" class="mt-5 h-8 w-full accent-sage"><div class="mt-3 flex flex-wrap gap-2">${[50, 100, 150, 200, 300, 500].map(n => `<button type="button" class="chip" data-act="gset" data-v="${n}" data-k="gs${n}" aria-pressed="${n === S.guests}">${n}</button>`).join('')}</div><button type="button" class="btn mt-5 w-full" data-act="popx">Tamam</button>`;
   };
 
@@ -86,7 +105,7 @@
       `<label class="relative sm:ml-auto"><span class="sr-only">Sırala</span><select id="sort" class="chip appearance-none pr-4">${Object.entries({ onerilen: 'Önerilen', ucuz: 'Fiyat, artan', pahali: 'Fiyat, azalan', puan: 'En yüksek puan', yakin: 'En yakın', yanit: 'En hızlı yanıt' }).map(([k, t]) => `<option value="${k}" ${k === S.sort ? 'selected' : ''}>${k === S.sort ? 'Sırala: ' + low(t) : t}</option>`).join('')}</select></label>`;
   };
   const cards = new Map(), put = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
-  const card = ({ v, st, dist }) => { // kart bir kez kurulur; sonra yalnızca değişen parçaları yenilenir
+  const card = ({ v, st, dist, own }) => { // kart bir kez kurulur; sonra yalnızca değişen parçaları yenilenir
     let el = cards.get(v.id);
     if (!el) {
       el = document.createElement('article');
@@ -100,19 +119,26 @@
     el.className = 'card' + (on ? ' on' : '');
     put(q('.b'), st === 'free' ? `<span class="badge free shadow-sm">Seçtiğin Tarihte Müsait ${ico('check')}</span>` : '<span class="badge hold shadow-sm">Opsiyonlu (Son Şans)</span>');
     put(q('.h'), `<button class="heart" data-act="fav" data-v="${v.id}" data-k="h${v.id}" aria-pressed="${fav}" aria-label="${v.name}: favorilere ekle">${ico('heart')}</button>`);
-    put(q('.w'), v.cat === 'salon' ? `${v.district}, ${cap(v)}` : `${v.district}, ${query().venue ? 'salona' : 'merkeze'} ${Math.round(dist)} km${v.cat === 'yemek' ? ', ' + cap(v) : ''}`);
+    put(q('.w'), v.cat === 'salon' ? `${v.district}${own ? '' : ` (${Math.round(dist)} km)`}, ${cap(v)}` : `${v.district}, ${query().venue ? 'salona' : S.district ? 'ilçe merkezine' : 'merkeze'} ${Math.round(dist)} km${v.cat === 'yemek' ? ', ' + cap(v) : ''}`);
     put(q('.f'), `<p class="leading-snug"><span class="block text-sm">${v.cat === 'salon' ? 'Salon kirası' : v.cat === 'yemek' ? 'Kişi başı' : 'Etkinlik ücreti'}</span><span class="num text-lg font-semibold text-ink">${A.tl(v.price)}<span class="text-sm font-normal text-mute">'den</span></span>${v.cat === 'yemek' ? `<span class="num block text-sm">${S.guests} kişi: ${A.tl(v.price * S.guests)}</span>` : ''}</p>
       <button class="btn grow px-4 ${on ? 'btn-added' : ''} ${just === v.id ? 'just' : ''}" data-act="pick" data-v="${v.id}" data-k="p${v.id}" aria-pressed="${on}">${on ? `${ico('check')}Eklendi` : 'Pakete Ekle'}<span class="sr-only">: ${v.name}</span></button>`);
     return el;
   };
+  const heads = new Map(), headEl = (t, p) => { const k = t + p; let el = heads.get(k); if (!el) { el = document.createElement('div'); el.className = 'col-span-full mt-4 first:mt-0'; el.innerHTML = `<h3 class="text-2xl">${t}</h3><p class="mt-1">${p}</p>`; heads.set(k, el); } return el; };
   const list = () => {
-    const { list: r, out } = A.search(query()), c = A.CATS[S.cat], hid = [[out.dolu, 'dolu'], [out.kapasite, 'kapasiteye uymuyor'], [out.uzak, 'hizmet alanı dışında'], [out.filtre, 'filtreye takıldı']].filter(x => x[0]).map(x => x.join(' ')).join(', ');
-    $('listH').textContent = `${A.CITIES[S.city].loc} ${A.trDate(S.date).slice(0, -5)} günü müsait ${low(c.many)}`;
-    $('listInfo').textContent = `${S.guests} misafir için ${r.length} seçenek.${hid ? ` Gizlenen: ${hid}.` : ''}`;
-    if (r.length) { const els = r.map(card), box = $('list'); if (els.length !== box.children.length || els.some((e, i) => box.children[i] !== e)) box.replaceChildren(...els); return; }
+    const key = [S.cat, S.city, S.district, S.date, S.guests, S.sort].join(); if (key !== asked) { asked = key; more = 12; } // yeni aramada liste baştan başlar
+    const { list: r, out } = A.search(query()), own = r.filter(x => x.own).length, inD = dName() === 'Merkez' ? where() : dName(), c = A.CATS[S.cat], hid = [[out.dolu, 'dolu'], [out.kapasite, 'kapasiteye uymuyor'], [out.uzak, S.cat === 'salon' ? 'daha uzakta' : 'hizmet alanı dışında'], [out.filtre, 'filtreye takıldı']].filter(x => x[0]).map(x => x.join(' ')).join(', ');
+    $('listH').textContent = `${inD ? inD + ' ilçesinde' : A.CITIES[S.city].loc} ${A.trDate(S.date).slice(0, -5)} günü müsait ${low(c.many)}`;
+    $('listInfo').textContent = `${S.guests} misafir için ${inD ? [own && `ilçede ${own}`, r.length - own && `yakın ilçelerde ${r.length - own}`].filter(Boolean).join(', ') || 0 : r.length} seçenek.${hid ? ` Gizlenen: ${hid}.` : ''}`;
+    const left = r.length - more; put($('moreBox'), left > 0 ? `<button class="btn-line" data-act="more" data-k="more">Daha fazla göster (${left})</button>` : inD && r.length && r.length < 6 && out.uzak && S.radius < 120 ? `<button class="btn-line" data-act="wide" data-k="wide">120 km içindekileri de göster</button>` : '');
+    if (r.length) {
+      const els = r.slice(0, more).map(card), box = $('list'); box._h = '';
+      if (inD && own < more && own < r.length) els.splice(own, 0, headEl(own ? 'Yakın ilçelerde' : `Bu tarihte ilçede uygun ${low(c.one)} yok`, own ? `${inD} çevresindeki seçenekler.` : 'Yakın ilçelerdeki seçenekler aşağıda.'));
+      if (els.length !== box.children.length || els.some((e, i) => box.children[i] !== e)) box.replaceChildren(...els); return;
+    }
     const near = [1, -1, 2, -2, 3, -3, 7, -7].map(n => A.addDays(S.date, n)).filter(d => d >= today).map(d => [d, A.search({ ...query(), date: d }).list.length]).filter(x => x[1]).slice(0, 3);
-    const V = A.VENDORS.filter(v => v.cat === S.cat && v.city === S.city && v.max && A.status(v, S.date, S.ov) !== 'booked'), hi = Math.max(...V.map(v => v.max)), lo = Math.min(...V.map(v => v.min)), fit = !V.length ? 0 : S.guests > hi ? hi : S.guests < lo ? lo : 0;
-    $('list').innerHTML = `<div class="panel col-span-full grid justify-items-start gap-4 p-8"><h3 class="text-2xl">Bu koşullarda uygun ${low(c.one)} yok</h3><p>${hid ? `Gizlenen: ${hid}. ` : ''}${fit ? `Bu tarihte ${A.CITIES[S.city].name} listesi en ${fit === hi ? `çok ${hi}` : `az ${lo}`} kişi için uygun.` : near.length ? 'Yakın bir güne kaydırabilir veya koşulları genişletebilirsin.' : 'Koşulları genişletmeyi dene.'}</p><div class="flex flex-wrap gap-2">${fit ? `<button class="chip" data-act="gset" data-v="${fit}">${fit} misafirle göster</button>` : ''}${near.map(([d, n]) => `<button class="chip" data-act="date" data-v="${d}">${A.trDate(d, true)}: ${n} seçenek</button>`).join('')}</div><div class="flex flex-wrap gap-3">${nFil() ? '<button class="btn" data-act="clear">Filtreleri temizle</button>' : ''}${S.cat !== 'salon' && S.radius < 120 ? '<button class="btn-line" data-act="wide">Yarıçapı 120 km yap</button>' : ''}</div></div>`;
+    const V = A.inCity(S.city, S.cat).filter(v => A.status(v, S.date, S.ov) !== 'booked'), hi = Math.max(...V.map(v => v.max)), lo = Math.min(...V.map(v => v.min)), fit = !V.length ? 0 : S.guests > hi ? hi : S.guests < lo ? lo : 0;
+    $('list').innerHTML = `<div class="panel col-span-full grid justify-items-start gap-4 p-8"><h3 class="text-2xl">Bu koşullarda uygun ${low(c.one)} yok</h3><p>${hid ? `Gizlenen: ${hid}. ` : ''}${fit ? `Bu tarihte ${A.CITIES[S.city].name} listesi en ${fit === hi ? `çok ${hi}` : `az ${lo}`} kişi için uygun.` : near.length ? 'Yakın bir güne kaydırabilir veya koşulları genişletebilirsin.' : 'Koşulları genişletmeyi dene.'}</p><div class="flex flex-wrap gap-2">${fit ? `<button class="chip" data-act="gset" data-v="${fit}">${fit} misafirle göster</button>` : ''}${near.map(([d, n]) => `<button class="chip" data-act="date" data-v="${d}">${A.trDate(d, true)}: ${n} seçenek</button>`).join('')}</div><div class="flex flex-wrap gap-3">${nFil() ? '<button class="btn" data-act="clear">Filtreleri temizle</button>' : ''}${(S.cat !== 'salon' || inD) && S.radius < 120 ? '<button class="btn-line" data-act="wide">Yarıçapı 120 km yap</button>' : ''}${inD ? `<button class="btn-line" data-act="district" data-v="${S.city}/">Tüm ilçelerde ara</button>` : ''}</div></div>`;
   };
 
   /* ---- Düğün Planım ---- */
@@ -125,7 +151,7 @@
     const t = A.total(S.cart, S.guests), cf = warns(), left = CATS.filter(c => !S.cart[c]), bad = cf.some(k => k.block);
     $('plan').className = sheet ? 'fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-auto rounded-t-3xl bg-white px-6 pt-6 shadow-lg animate-rise lg:static' : 'hidden lg:block lg:sticky lg:top-[162px] lg:max-h-[calc(100vh-182px)] lg:self-start lg:overflow-auto lg:rounded-3xl lg:bg-white lg:px-7 lg:pt-7 lg:shadow-md';
     $('plan').innerHTML = `<div class="flex items-center justify-between gap-3"><h2 class="text-[26px]">Düğün Planım</h2>${sheet ? `<button class="round" data-act="sheet" data-k="shx" aria-label="Planı kapat">${ico('x')}</button>` : ''}</div>
-      <p class="mt-1 text-[15px]">${A.trDate(S.date, true)}, ${A.CITIES[S.city].name}</p>
+      <p class="mt-1 text-[15px]">${A.trDate(S.date, true)}, ${where()}</p>
       <div class="mt-4 flex items-center justify-between border-y border-line py-3"><b>Misafir</b>${stepper(sheet ? 'gs' : 'gc')}</div>` +
       CATS.map(c => {
         const x = S.cart[c];
@@ -155,19 +181,19 @@
     const table = c => {
       const g = group(c); if (!g.length) return `<div class="panel flex flex-wrap items-center justify-between gap-4 p-6"><p>Henüz seçim veya favori yok.</p><div class="flex flex-wrap gap-3"><button class="btn-line" data-act="top3" data-v="${c}">İlk üç öneriyi getir</button><button class="btn-text" data-act="cat" data-v="${c}">Listeye git</button></div></div>`;
       const best = (k, lo, txt) => v => { const all = g.map(k), b = lo ? Math.min(...all) : Math.max(...all); return g.length > 1 && k(v) === b ? `<b class="text-free">${txt(v)}</b>` : txt(v); };
-      const line = v => A.lineTotal(v, S.cart[c]?.id === v.id ? S.cart[c].pkg : 0, S.guests), dist = v => A.km(ven || A.CITIES[S.city], v), on = v => S.cart[c]?.id === v.id;
+      const line = v => A.lineTotal(v, S.cart[c]?.id === v.id ? S.cart[c].pkg : 0, S.guests), dist = v => A.km(ven || A.district(S.city, S.district) || A.CITIES[S.city], v), on = v => S.cart[c]?.id === v.id;
       const rows = [
         [`${S.guests} kişi için`, best(line, 1, v => num(line(v)))], ['Başlangıç fiyatı', v => `${num(v.price)}, ${unit(v)}`],
         ...(c === 'muzik' ? [] : [['Kapasite', v => cap(v) + (S.guests < v.min || S.guests > v.max ? ' (uymuyor)' : '')]]),
         ...(c === 'salon' ? [['Tarz', v => v.style.join(', ')], ['Alan', v => v.space.join(', ')], ['Olanaklar', v => v.perks.join(', ')]] : c === 'yemek' ? [['Mutfak', v => v.cuisine.join(', ')], ['Menü tipi', v => v.menu.join(', ')], ['Diyet', v => v.diet.join(', ')]] : [['Ekip türü', v => v.kind[0]], ['Müzik türü', v => v.genre.join(', ')], ['Ses ve ışık', v => v.sound.join(', ') || 'Dahil değil']]),
-        ...(c === 'salon' ? [] : [[ven ? 'Salona uzaklık' : 'Merkeze uzaklık', v => best(dist, 1, x => Math.round(dist(x)) + ' km')(v) + (dist(v) > v.maxKm ? ' (alan dışı)' : '')]]),
+        ...(c === 'salon' ? [] : [[ven ? 'Salona uzaklık' : `${hub()} merkezine uzaklık`, v => best(dist, 1, x => Math.round(dist(x)) + ' km')(v) + (dist(v) > v.maxKm ? ' (alan dışı)' : '')]]),
         ['Puan', v => best(x => x.rating, 0, x => n1(x.rating))(v) + ` (${v.n})`], ['Yanıt süresi', best(v => v.resp, 1, v => v.resp + ' saat')], ['Doğrulama', v => v.verified ? 'Doğrulandı' : 'Bekliyor'], ['İptal koşulu', v => `${A.CANCEL[v.cancel].name}. ${A.CANCEL[v.cancel].text}`],
       ];
       return `<div class="tbox"><table><thead><tr><th scope="col" class="sticky left-0 z-10 w-36 min-w-28 bg-white"><span class="sr-only">Özellik</span></th>${g.map(v => `<th scope="col" class="w-64 min-w-56 ${on(v) ? 'bg-mist' : ''}">${img(v, 'aspect-3/2 w-full max-w-72 rounded-xl object-cover')}<span class="mt-3 block font-serif text-xl font-medium">${v.name}</span><span class="mt-2 flex flex-wrap items-center gap-2">${badge(A.status(v, S.date, S.ov))}</span><span class="mt-3 block">${on(v) ? `<span class="inline-flex min-h-12 items-center gap-2 text-base text-sage">${ico('check')}Planında</span>` : `<button class="btn-line w-full" data-act="pick" data-v="${v.id}" data-k="p${v.id}">Bunu seç<span class="sr-only">: ${v.name}</span></button>`}</span></th>`).join('')}${g.length < 3 ? `<td rowspan="${rows.length + 1}" class="min-w-60 text-center align-top"><p class="mx-auto mt-10 max-w-[26ch]">Yanına başka ${low(A.CATS[c].many)} koyarak karşılaştır.</p><button class="btn-line mt-4" data-act="top3" data-v="${c}">İlk üç öneriyi getir</button></td>` : ''}</tr></thead><tbody>${rows.map(([h, fn]) => `<tr><th scope="row" class="sticky left-0 bg-white text-sm font-medium text-mute">${h}</th>${g.map(v => `<td class="${on(v) ? 'bg-mist' : ''} text-ink">${fn(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     };
     $('cmp').innerHTML = `<p class="mt-4 max-w-[62ch] text-lg">Planındaki seçimler ve kalp verdiğin favoriler yan yana. En iyi değerler yeşil. Kararın netse formu doldur, hepsinden aynı anda teyit iste.</p>
       <div class="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_370px]"><div class="grid min-w-0 gap-12">${CATS.map(c => `<section class="min-w-0"><h2 class="mb-4 text-[28px]">${A.CATS[c].many}</h2>${table(c)}</section>`).join('')}</div>
-      <form id="qform" class="rounded-3xl bg-white p-6 shadow-md sm:p-7 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto"><h2 class="text-[26px]">Teklif isteğin</h2><p class="mt-1 text-[15px]">${A.trDate(S.date, true)}, ${A.CITIES[S.city].name}, ${S.guests} misafir</p>
+      <form id="qform" class="rounded-3xl bg-white p-6 shadow-md sm:p-7 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto"><h2 class="text-[26px]">Teklif isteğin</h2><p class="mt-1 text-[15px]">${A.trDate(S.date, true)}, ${where()}, ${S.guests} misafir</p>
         <ul class="mt-4 grid gap-3 border-y border-line py-4">${CATS.map(c => { const x = S.cart[c], v = x && A.byId(x.id); return v ? `<li><div class="flex items-center gap-3">${thumb(v, 'size-11')}<span class="flex-1 leading-snug"><b class="block">${v.name}</b><span class="text-sm">${A.PACKS[c][x.pkg].name} paket</span></span><b class="num">${A.tl(t[c])}</b></div>${cf.filter(k => k.c === c).map(note).join('')}</li>` : `<li class="flex items-center gap-3"><span class="grid size-11 place-items-center rounded-xl border border-dashed border-edge">${ico(c)}</span><button type="button" class="btn-text" data-act="cat" data-v="${c}">${A.CATS[c].one} seç</button></li>`; }).join('')}</ul>
         <p class="flex items-baseline justify-between pt-4"><b>Tahmini toplam</b>${num(t.sum, 'text-2xl font-semibold text-ink')}</p>
         ${ex.length ? `<label class="check mt-3"><input type="checkbox" id="qx" ${f.x === false ? '' : 'checked'}><span>Favorilerime de sor: ${ex.map(v => v.name).join(', ')}</span></label>` : ''}
@@ -180,7 +206,7 @@
   const reqs = () => {
     $('reqs').innerHTML = S.reqs.length ? S.reqs.map(r => {
       const main = r.items.filter(i => i.role === 'secim'), yes = main.filter(i => i.st === 'teyit' || i.st === 'kabul').length, sum = main.reduce((a, i) => a + i.sum, 0), done = main.every(i => i.st === 'kabul');
-      return `<article class="panel mt-8 p-6 sm:p-8"><div class="flex flex-wrap items-baseline justify-between gap-3"><h2 class="text-[28px]">${A.trDate(r.date, true)}</h2>${num(sum, 'text-2xl font-semibold text-ink')}</div><p class="mt-1">${A.CITIES[r.city].name}, ${r.guests} misafir, ${esc(r.name)}. Gönderim: ${esc(r.at)}</p>
+      return `<article class="panel mt-8 p-6 sm:p-8"><div class="flex flex-wrap items-baseline justify-between gap-3"><h2 class="text-[28px]">${A.trDate(r.date, true)}</h2>${num(sum, 'text-2xl font-semibold text-ink')}</div><p class="mt-1">${A.placeName(r.city, r.district)}, ${r.guests} misafir, ${esc(r.name)}. Gönderim: ${esc(r.at)}</p>
       <ol class="mt-6 grid grid-cols-3 gap-2 text-sm font-semibold">${[['İstek gönderildi', 1], [`Teyit ${yes}/${main.length}`, yes === main.length], ['Tarih ayrıldı', done]].map(([x, d]) => `<li class="border-t-4 pt-2 ${d ? 'border-sage text-sage' : 'border-line text-mute'}">${x}</li>`).join('')}</ol>
       <ul class="mt-6 grid gap-x-8 md:grid-cols-2">${r.items.map(i => { const v = A.byId(i.id); return `<li class="flex items-center gap-4 border-b border-line py-4">${thumb(v)}<div class="flex-1"><b>${v.name}</b><p class="text-sm">${A.PACKS[v.cat][i.pkg].name} paket, ${num(i.sum)}${i.role === 'aday' ? ', favori' : ''}</p>${i.st === 'bekliyor' ? `<button class="btn-text text-sm" data-act="gosup" data-v="${v.id}">Tedarikçi olarak yanıtla</button>` : ''}</div><span class="badge ${RQ[i.st][1]}">${RQ[i.st][0]}</span></li>`; }).join('')}</ul>
       <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">${done ? '<b class="text-free">Tarihin ayrıldı. Takvimlerde dolu görünüyor.</b>' : yes === main.length ? `<button class="btn" data-act="accept" data-v="${r.id}">Hepsini kabul et, tarihi ayır</button>` : '<span>Seçtiklerinin hepsi teyit verince tarihi ayırabilirsin.</span>'}<button class="btn-text" data-act="delreq" data-v="${r.id}">İsteği sil</button></div></article>`;
@@ -192,7 +218,7 @@
     const v = A.byId(S.sup), m = S.month || S.date.slice(0, 7), n = { free: 0, hold: 0, booked: 0 }; month(m, '', d => n[A.status(v, d, S.ov)]++);
     const can = r => A.transition(A.status(v, r.date, S.ov), 'hold'), others = [...new Set(S.reqs.flatMap(r => r.items.filter(i => i.st === 'bekliyor' && i.id !== v.id).map(i => i.id)))], inbox = S.reqs.flatMap(r => r.items.filter(i => i.id === v.id).map(i => ({ r, i })));
     $('sup').innerHTML = `<p class="mt-4 max-w-[62ch] text-lg">Bir güne dokun: müsait, opsiyonlu, dolu sırasıyla değişir. Değişiklik çiftlerin aramasına hemen yansır.</p><div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]"><div class="panel p-5 sm:p-8">
-      <label class="label mb-6">İşletme <select id="supSel" class="field">${CATS.map(c => `<optgroup label="${A.CATS[c].many}">${A.VENDORS.filter(x => x.cat === c).map(x => `<option value="${x.id}" ${x.id === S.sup ? 'selected' : ''}>${x.name}, ${A.CITIES[x.city].name}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="label mb-6">İşletme <select id="supSel" class="field">${[...(v.city === S.city ? [] : [['Açık olan', [v]]]), ...CATS.map(c => [A.CATS[c].many, A.inCity(S.city, c)])].map(([t, l]) => `<optgroup label="${t}">${l.map(x => `<option value="${x.id}" ${x.id === S.sup ? 'selected' : ''}>${x.name}, ${A.placeName(x.city, x.district)}</option>`).join('')}</optgroup>`).join('')}</select><span class="font-normal text-mute">Listede ${A.CITIES[S.city].name} işletmeleri var. Başka bir il için aramadaki ili değiştir.</span></label>
       ${mNav(m, 's')}${vendorCal(v, m, 'cycle', true)}</div><div>
       <div class="flex items-center gap-4">${thumb(v, 'size-20')}<h2 class="text-[28px]">${v.name}</h2></div><div class="mt-6 grid grid-cols-3 gap-2">${Object.keys(ST).map(k => `<div class="${k} rounded-2xl p-4 text-sm"><span class="num block text-3xl font-semibold">${n[k]}</span>gün ${low(ST[k])}</div>`).join('')}</div>
       ${S.ov[v.id] ? '<button class="btn-text mt-2" data-act="resetcal">Takvimi başa döndür</button>' : ''}
@@ -205,8 +231,8 @@
   const seoFor = key => {
     const [k, c] = key.split('-');
     if (k === 'isletme' && S.cart[c]) { const v = A.byId(S.cart[c].id); return [A.vendorMeta(v), A.vendorLd(v, S.date, A.status(v, S.date, S.ov))]; }
-    if (k === 'tarih') { const r = A.search(plainQ(c)).list; return [A.listMeta(c, S.city, S.date, r), A.listLd(c, S.city, S.date, r)]; }
-    if (k === 'sehir') { const r = A.VENDORS.filter(v => v.cat === c && v.city === S.city).map(v => ({ v })); return [A.listMeta(c, S.city, null, r), A.listLd(c, S.city, null, r)]; }
+    if (k === 'tarih') { const r = A.search(plainQ(c, { district: '' })).list; return [A.listMeta(c, S.city, S.date, r), A.listLd(c, S.city, S.date, r)]; }
+    if (k === 'sehir') { const r = A.inCity(S.city, c).map(v => ({ v })); return [A.listMeta(c, S.city, null, r), A.listLd(c, S.city, null, r)]; }
     return [A.homeMeta(), A.homeLd()];
   };
   let ldCopy = '', metaCopy = '';
@@ -234,8 +260,8 @@
   const vendorDlg = () => {
     const v = A.byId(dlg.id), st = A.status(v, S.date, S.ov), on = S.cart[v.cat]?.id === v.id, c = A.CANCEL[v.cancel], fav = S.cand[v.cat].includes(v.id);
     const row = (t, d) => `<div class="grid gap-x-6 border-b border-line py-3 sm:grid-cols-[9rem_1fr]"><dt class="text-sm">${t}</dt><dd class="text-ink">${d}</dd></div>`;
-    return `<div class="relative">${img(v, 'h-64 w-full object-cover sm:h-96')}${closeX('absolute top-4 right-4 border-transparent shadow-sm')}</div><p class="px-5 pt-3 text-sm sm:px-8">${A.creditHtml(v.id)}</p><div class="grid gap-x-10 gap-y-8 p-5 sm:p-8 lg:grid-cols-[1fr_340px]"><div class="min-w-0">
-      <h2 class="text-[34px]">${v.name}</h2><p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">${stars(v)}<span>${v.district}, ${A.CITIES[v.city].name}</span>${v.verified ? `<span class="inline-flex items-center gap-1.5 font-semibold text-sage">${ico('shield')}Doğrulanmış işletme</span>` : '<span>Doğrulama bekliyor</span>'}</p><p class="mt-5 text-lg text-ink">${v.desc}</p>
+    return `<div class="relative">${img(v, 'h-64 w-full object-cover sm:h-96')}${closeX('absolute top-4 right-4 border-transparent shadow-sm')}</div><p class="px-5 pt-3 text-sm sm:px-8">${A.creditHtml(v)}</p><div class="grid gap-x-10 gap-y-8 p-5 sm:p-8 lg:grid-cols-[1fr_340px]"><div class="min-w-0">
+      <h2 class="text-[34px]">${v.name}</h2><p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">${stars(v)}<span>${A.placeName(v.city, v.district)}</span>${v.verified ? `<span class="inline-flex items-center gap-1.5 font-semibold text-sage">${ico('shield')}Doğrulanmış işletme</span>` : '<span>Doğrulama bekliyor</span>'}</p><p class="mt-5 text-lg text-ink">${v.desc}</p>
       <dl class="mt-5">${v.cat === 'muzik' ? '' : row('Kapasite', cap(v))}${row('Özellikler', [...(v.cuisine || []).map(x => x + ' mutfağı'), ...tags(v)].join(', '))}${v.maxKm ? row('Hizmet alanı', `${v.district} çevresinde ${v.maxKm} km`) : row('Dış tedarikçi', 'Kendi yemek firmanı ve müzik ekibini getirebilirsin')}${row('Deneyim', `${v.done} düğün, ortalama ${v.resp} saatte yanıt`)}${row('İptal koşulu', `${c.name}. ${c.text}`)}</dl>
       <h3 class="mt-8 text-2xl">Paketler</h3><ul class="mt-3 grid gap-3">${A.PACKS[v.cat].map((p, i) => `<li class="flex items-center justify-between gap-4 rounded-2xl border border-line p-4"><span><b class="block">${p.name}</b><span class="text-sm">${p.inc}</span></span><span class="text-right">${num(A.price(v, i), 'font-semibold text-ink')}<span class="block text-sm">${unit(v)}</span></span></li>`).join('')}</ul>
       <h3 class="mt-8 text-2xl">Çiftler ne diyor?</h3>${A.REVIEWS[v.cat].map(([w, s, t]) => `<blockquote class="mt-4 border-b border-line pb-4"><p class="font-serif text-lg text-ink">${t}</p><p class="mt-1 text-sm">${w}, ${s}/5</p></blockquote>`).join('')}<p class="mt-3 text-sm">Örnek yorumlardır.</p></div>
@@ -244,9 +270,9 @@
       <div class="mt-7">${mNav(dlg.month, 'v')}${vendorCal(v, dlg.month, 'date')}<p class="mt-3 flex flex-wrap gap-2">${Object.keys(ST).map(k => badge(k)).join('')}</p></div></div></div>`;
   };
   const filterDlg = () => {
-    const f = S.filters[S.cat], P = A.VENDORS.filter(v => v.cat === S.cat && v.city === S.city).map(v => v.price), hi = Math.max(...P), lo = Math.min(...P), max = S.maxPrice[S.cat] || hi, ven = query().venue, h = 'mb-2 font-serif text-xl text-ink';
+    const f = S.filters[S.cat], P = A.inCity(S.city, S.cat).map(v => v.price), hi = Math.max(...P), lo = Math.min(...P), max = S.maxPrice[S.cat] || hi, ven = S.cat !== 'salon' && query().venue, h = 'mb-2 font-serif text-xl text-ink';
     return `<div class="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-6 py-4 sm:px-8"><h2 class="text-2xl">${A.CATS[S.cat].tab} için filtreler</h2>${closeX('')}</div><div class="gap-x-10 p-6 sm:columns-2 sm:p-8 *:mb-8 *:break-inside-avoid">
-      ${S.cat === 'salon' ? '' : `<fieldset><legend class="${h}">Uzaklık</legend><label for="radius" class="num">${ven ? esc(ven.name) + ' çevresinde' : A.CITIES[S.city].name + ' merkezine'} ${S.radius} km</label><input type="range" id="radius" min="5" max="120" step="5" value="${S.radius}" class="h-10 w-full accent-sage"></fieldset>`}
+      ${S.cat === 'salon' && !S.district ? '' : `<fieldset><legend class="${h}">Uzaklık</legend><label for="radius" class="num">${ven ? esc(ven.name) + ' çevresinde' : hub() + ' merkezine'} ${S.radius} km</label><input type="range" id="radius" min="5" max="120" step="5" value="${S.radius}" class="h-10 w-full accent-sage"></fieldset>`}
       <fieldset><legend class="${h}">En yüksek fiyat</legend><label for="maxp" class="num">${A.tl(max)}, ${unit({ cat: S.cat })}</label><input type="range" id="maxp" min="${lo}" max="${hi}" step="${S.cat === 'yemek' ? 10 : 1000}" value="${max}" class="h-10 w-full accent-sage"></fieldset>
       ${A.FILTERS[S.cat].map(g => `<fieldset><legend class="${h}">${g.label}</legend>${g.opts.map((o, i) => `<label class="check"><input type="checkbox" id="f-${g.k}-${i}" data-f="${g.k}" value="${o}" ${f[g.k]?.includes(o) ? 'checked' : ''}>${o}</label>`).join('')}</fieldset>`).join('')}
       <fieldset><legend class="${h}">Güven</legend><label class="check"><input type="checkbox" id="f-ver" ${S.verified ? 'checked' : ''}>Yalnızca doğrulanmış</label><label class="check"><input type="checkbox" id="f-hold" ${S.holds ? 'checked' : ''}>Opsiyonluları da göster</label></fieldset></div>
@@ -272,18 +298,29 @@
     just = null; save();
   };
   const focusPop = sel => { const el = $('pop').querySelector(sel) || $('pop').querySelector('button:not(:disabled)'); el?.focus({ preventScroll: true }); };
-  const openPop = kind => { pop = { kind, month: S.date.slice(0, 7) }; render(); focusPop('[aria-pressed=true]:not(:disabled)'); $('pop').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+  const openPop = (kind, flow) => {
+    pop = { kind, flow, month: S.date.slice(0, 7), q: '' }; render();
+    const l = $('plist'), on = l?.querySelector('[aria-pressed=true]'); if (on) l.scrollTop = on.offsetTop - l.clientHeight / 2;
+    // dokunmatik ekranda klavye kendiliğinden açılmasın
+    if (l && matchMedia('(pointer:fine)').matches) $('pq').focus({ preventScroll: true }); else focusPop('[aria-pressed=true]:not(:disabled)'); $('pop').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  };
   const closePop = back => { if (!pop) return; const k = pop.kind; pop = null; render(); if (back) document.querySelector(`[data-k=seg-${k}]`)?.focus({ preventScroll: true }); };
 
+  const go = (c, d) => { // il değişince plan temizlenir, ilçe değişince plan kalır
+    if (c !== S.city) { if (Object.keys(S.cart).length) wipe(`${A.CITIES[c].name} seçildi, ${A.CITIES[S.city].name} planın temizlendi`); S.city = c; S.cart = {}; S.cand = { salon: [], yemek: [], muzik: [] }; S.maxPrice = {}; }
+    S.district = d; touched = true;
+  };
   const setOv = (id, d, st) => { (S.ov[id] ||= {})[d] = st; };
   const setG = n => { S.guests = Math.max(20, Math.min(1500, n)); touched = true; };
-  let last; const wipe = m => { last = JSON.stringify({ city: S.city, cart: S.cart, cand: S.cand, maxPrice: S.maxPrice }); toast(m, ['Geri al', 'undo', '']); };
+  let last; const wipe = m => { last = JSON.stringify({ city: S.city, district: S.district, cart: S.cart, cand: S.cand, maxPrice: S.maxPrice }); toast(m, ['Geri al', 'undo', '']); };
   const goList = () => { sheet = false; if (view() !== 'planla') location.hash = 'planla'; setTimeout(() => $('sonuclar').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 30); };
   const ACT = {
     pop: k => { if (pop?.kind === k) closePop(); else openPop(k); return 1; }, popx: () => { closePop(1); return 1; },
     top: () => { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); setTimeout(() => openPop('date'), calm ? 0 : 420); return 1; },
-    date: d => { const flow = pop && !touched; S.date = d; if (pop) { if (flow) { openPop('city'); return 1; } touched = true; closePop(1); return 1; } touched = true; },
-    city: c => { const flow = !touched; if (c !== S.city) { if (Object.keys(S.cart).length) wipe(`${A.CITIES[c].name} seçildi, ${A.CITIES[S.city].name} planın temizlendi`); S.city = c; S.cart = {}; S.cand = { salon: [], yemek: [], muzik: [] }; S.maxPrice = {}; } touched = true; if (flow) openPop('guests'); else closePop(1); return 1; },
+    date: d => { const flow = pop && !touched; S.date = d; if (pop) { if (flow) { openPop('city', 1); return 1; } touched = true; closePop(1); return 1; } touched = true; },
+    city: c => { const flow = pop?.flow || !touched; go(c, ''); openPop('district', flow); return 1; },
+    district: x => { const [c, d] = x.split('/'), flow = pop && (pop.flow || !touched); go(c, d); if (flow) openPop('guests'); else if (pop) closePop(1); else return; return 1; },
+    more: () => { const i = more; more += 12; render(); $('list').querySelectorAll('.card')[i]?.querySelector('h3 button').focus({ preventScroll: true }); return 1; },
     g: n => setG(S.guests + +n), gset: n => setG(+n),
     cat: c => { S.cat = c; goList(); },
     chip: o => { const f = S.filters[S.cat], k = A.FILTERS[S.cat][0].k, l = f[k] || []; f[k] = l.includes(o) ? l.filter(x => x !== o) : [...l, o]; },
@@ -327,6 +364,12 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (pop) closePop(1); else if (sheet) { sheet = false; render(); } return; }
+    if (e.target.closest?.('#pop') && $('plist')) { // il ve ilçe listesinde ok tuşları, kutuda Enter ilk sonucu seçer
+      const o = [...$('plist').querySelectorAll('.opt')], i = o.indexOf(e.target), box = e.target.id === 'pq';
+      if (box && e.key === 'Enter') { e.preventDefault(); if (e.target.value.trim()) o[0]?.click(); }
+      else if (['ArrowDown', 'ArrowUp'].includes(e.key) && (box || i >= 0)) { e.preventDefault(); (o[i + (e.key === 'ArrowDown' ? 1 : -1)] || (e.key === 'ArrowUp' ? $('pq') : null))?.focus(); }
+      return;
+    }
     const n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], b = e.target.closest?.('.cal button'); if (!n || !b) return;
     let d = b.dataset.v, el; for (let i = 0; i < 6 && !el; i++) { d = A.addDays(d, n); el = b.closest('#pop,#dlg,#sup')?.querySelector(`[data-k="k${d}"]:not(:disabled)`); } if (el) { e.preventDefault(); el.focus(); }
   });
@@ -341,6 +384,7 @@
   });
   document.addEventListener('input', e => {
     const t = e.target, n = +t.value, k = { qn: 'n', qe: 'e', qt: 't', qx: 'x' }[t.id];
+    if (t.id === 'pq') { pop.q = t.value; const l = $('plist'); l.innerHTML = places(); l.scrollTop = 0; $('pn').textContent = `${l.querySelectorAll('.opt').length} sonuç`; return; }
     if (k) { S.form[k] = k === 'x' ? t.checked : t.value; save(); return; }
     if (t.id === 'qk') { ok = t.checked; return; }
     // kaydırıcı sürüklenirken öğe yerinde kalmalı: yalnızca etiketi ve listeyi yenile
@@ -352,7 +396,7 @@
     if (e.target.id === 'ask') { touched = true; pop = null; render(); goList(); return; }
     const mk = (v, pkg, role) => ({ id: v.id, pkg, role, sum: A.lineTotal(v, pkg, S.guests), st: 'bekliyor' });
     const items = [...CATS.filter(c => S.cart[c]).map(c => mk(A.byId(S.cart[c].id), S.cart[c].pkg, 'secim')), ...($('qx')?.checked ? extras().map(v => mk(v, 0, 'aday')) : [])];
-    S.reqs.unshift({ id: Date.now().toString(36), at: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), date: S.date, city: S.city, guests: S.guests, name: $('qn').value.trim(), email: $('qe').value.trim(), note: $('qt').value.trim(), items });
+    S.reqs.unshift({ id: Date.now().toString(36), at: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), date: S.date, city: S.city, district: dName(), guests: S.guests, name: $('qn').value.trim(), email: $('qe').value.trim(), note: $('qt').value.trim(), items });
     S.form.t = ''; ok = false; S.sup = items[0].id; S.month = S.date.slice(0, 7); toast(`${items.length} tedarikçiye istek iletildi`); location.hash = 'teklifler';
   });
   const credits = () => { if (location.hash === '#fotograflar') { $('fotograflar').open = true; $('fotograflar').scrollIntoView(); } }; addEventListener('hashchange', credits); credits();

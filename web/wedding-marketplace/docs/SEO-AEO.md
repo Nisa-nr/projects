@@ -22,8 +22,10 @@ Kural tek cümle: arama motoruna ve yapay zekâya gösterilen her bilgi, kullan�
 
 - Türkçe karakterler sadeleşir (`ş → s`, `ı → i`), adres küçük harf ve `/` ile biter.
 - Filtre, sıralama ve kişi sayısı adres parametresidir; `canonical` parametresiz sayfayı gösterir.
-- **Her gün × şehir × kategori için sayfa dizine açılmaz.** Bu, yılda binlerce birbirine benzeyen ince sayfa demektir. Yalnızca sezon cumartesileri ve en az 3 müsait seçeneği olan tarihler dizine ve site haritasına girer.
-- Geçmiş tarih sayfası, şehir sayfasına 301 ile yönlenir.
+- **Her gün × şehir × kategori için sayfa dizine açılmaz.** Bu, yılda binlerce birbirine benzeyen ince sayfa demektir. Yalnızca sezon cumartesileri ve en az 3 müsait seçeneği olan tarihler dizine ve site haritasına girer. Tarih sayfası şimdilik üç büyük ilde üretilir; diğer iller arama talebi görüldükçe eklenir.
+- **İlçe için ayrı adres açılmaz.** 973 ilçe × 3 kategori, çoğu iki üç işletmeli 2.919 sayfa eder. İlçe, `?ilce=` parametresidir ve `canonical` ana sayfayı gösterir. Bir ilçede gerçek işletme sayısı 10'u geçince `/mekanlar/{il}/{ilce}/` açılır.
+- 81 il sayfasına bağlantıyı `/iller/` verir. Alt bilgiye 243 bağlantı konmaz.
+- Geçmiş tarih sayfası, il sayfasına 301 ile yönlenir.
 
 ## 3. Anahtar kelime ve sayfa eşleşmesi
 
@@ -43,12 +45,14 @@ Arama hacimleri ölçülmedi. Yayından önce Search Console veya bir anahtar ke
 | Sayfa | Başlık |
 |---|---|
 | Tarih | `12 Haziran 2027 İstanbul Düğün Salonları: Müsait Olanlar \| Ayrıca` |
-| Şehir | `İstanbul Düğün Salonları ve Fiyatları \| Ayrıca` |
-| İşletme | `Erguvan Yalı, Sarıyer İstanbul: Fiyat ve Müsaitlik \| Ayrıca` |
+| İl | `İstanbul Düğün Salonları ve Fiyatları \| Ayrıca` |
+| İşletme | `Erguvan Yalı, Sarıyer, İstanbul: Fiyat ve Müsaitlik \| Ayrıca` |
 
 Açıklamadaki seçenek sayısı ve fiyat aralığı o sayfada listelenen tedarikçilerden hesaplanır. `og:` etiketleri ve `canonical` aynı fonksiyondan çıkar (`js/seo.js`). Uygulamadaki **SEO görünümü** bölümü her sayfanın çıktısını canlı gösterir.
 
 ## 5. JSON-LD
+
+İl sayfasında 20'den fazla işletme varsa `ItemList` yalnızca ad ve adres taşır; ayrıntılı kayıt işletmenin kendi sayfasındadır. Tarih sayfası en çok önerilen 24 işletmeyi tam kayıtla verir.
 
 Bloklar `npm run build` sırasında koddan üretilip bu belgeye yazılır.
 

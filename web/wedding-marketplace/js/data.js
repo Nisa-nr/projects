@@ -1,12 +1,6 @@
-/* Örnek veri. Buradaki işletmeler, fiyatlar, puanlar ve yorumlar kurgudur.
+/* Örnek veri. Buradaki işletmeler, fiyatlar, puanlar ve yorumlar kurgudur. İl ve ilçeler places.js içindedir.
    Gerçek sistemde bu dosyanın yerini /api/v1/search uç noktası alır (docs/SARTNAME.md). */
 globalThis.AY = globalThis.AY || {};
-
-AY.CITIES = {
-  istanbul: { name: 'İstanbul', loc: "İstanbul'da", lat: 41.04, lng: 29.0 },
-  ankara: { name: 'Ankara', loc: "Ankara'da", lat: 39.92, lng: 32.85 },
-  izmir: { name: 'İzmir', loc: "İzmir'de", lat: 38.42, lng: 27.13 },
-};
 
 AY.CATS = {
   salon: { path: 'mekanlar', one: 'Salon', tab: 'Salonlar', many: 'Düğün salonları', seo: 'düğün salonları', slug: 'dugun-salonlari', unit: 'kiralama' },

@@ -29,7 +29,9 @@ Altın düğmede beyaz yazı 2,9:1 verir ve WCAG AA sınırının (4,5:1) altın
 
 | Bileşen | Davranış |
 |---|---|
-| Arama çubuğu | Tarih seçilince şehir, şehir seçilince kişi penceresi açılır. Telefonda alttan çıkar. |
+| Arama çubuğu | Tarih, il, ilçe ve kişi pencereleri sırayla açılır. Telefonda alttan çıkar. |
+| İl ve ilçe seçici | Yazdıkça daralır, Türkçe karakter şart değildir ("sanliurfa" da bulur). İl kutusuna ilçe adı da yazılabilir. Her satırda o tarihteki müsait salon sayısı var. |
+| Liste | 12 kart, sonra **Daha fazla göster**. İlçe seçiliyse komşu ilçeler ayrı başlıkta, uzaklığıyla. |
 | Adımlar | Serbest geçiş. Seçim yapılan adımda onay işareti ve işletme adı görünür. |
 | Kart | Üzerine gelince hafifçe yükselir. Rozet sol üstte, favori sağ üstte. |
 | Pakete Ekle | Yeşile döner, onay işareti çizilir, bildirim bir sonraki adımı önerir. |
@@ -39,7 +41,7 @@ Altın düğmede beyaz yazı 2,9:1 verir ve WCAG AA sınırının (4,5:1) altın
 ## Erişilebilirlik
 
 - Dokunma alanları en az 44 piksel. Metin içi bağlantılar ve işletme adları bunun dışındadır.
-- Bütün akış klavyeyle tamamlanır. Takvimde ok tuşları çalışır, Esc açık pencereyi kapatır ve odağı geri verir.
+- Bütün akış klavyeyle tamamlanır. Takvimde ve il, ilçe listesinde ok tuşları çalışır, arama kutusunda Enter ilk sonucu seçer, Esc açık pencereyi kapatır ve odağı geri verir.
 - Durum yalnızca renkle anlatılmaz: dolu günün üstü çizilidir, opsiyonlu gün kesik çerçevelidir.
-- Plan temizlenince veya şehir değişince bildirimde **Geri al** çıkar.
+- Plan temizlenince veya il değişince bildirimde **Geri al** çıkar.
 - Sistemde hareket azaltma açıksa animasyonlar kapanır.
