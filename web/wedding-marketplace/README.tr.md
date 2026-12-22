@@ -31,7 +31,7 @@ HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda
 
 Kayıt olmadan denemek için giriş sayfasında **Örnek müşteriyle dene** ve **Örnek işletmeyle dene** düğmeleri var.
 
-Hesaplar yalnızca kullanılan tarayıcıda durur; başka cihazdan girilemez, tarayıcı verisi silinince kaybolur. Parola düz metin saklanmaz (tuzlu PBKDF2 özeti), yine de gerçek bir parola kullanmayın. E-posta doğrulama ve parola sıfırlama sunucu ister, prototipte yoktur; tasarımı [şartnamede](docs/SARTNAME.md#11-hesaplar-ve-giriş).
+Hesaplar yalnızca kullanılan tarayıcıda durur; başka cihazdan girilemez, tarayıcı verisi silinince kaybolur. Parola düz metin saklanmaz (tuzlu PBKDF2 özeti), 5 hatalı denemeden sonra bekleme başlar, 2 saat işlem yapılmayan oturum kapanır. Yine de sunucu olmadığı için bu gerçek bir güvenlik değildir: bilgisayarı kullanan kişi kayıtları görebilir. Gerçek bir parola kullanmayın. E-posta doğrulama ve parola sıfırlama sunucu ister, prototipte yoktur; tasarımı [şartnamede](docs/SARTNAME.md#11-hesaplar-ve-giriş).
 
 ## Cihaz ve tarayıcı uyumu
 

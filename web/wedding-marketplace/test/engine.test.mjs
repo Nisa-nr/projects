@@ -115,24 +115,24 @@ test('müşteri kayıt olur ve giriş yapar, parola veya özeti dışarı verilm
   assert.equal(await A.acc.login({ role: 'musteri', email: 'KISI@ornek.test', pass: 'uzun-parola' }), id);
   await assert.rejects(A.acc.login({ role: 'musteri', email: 'kisi@ornek.test', pass: 'yanlis-parola' }), isField('pass'));
   await assert.rejects(A.acc.login({ role: 'isletme', email: 'kisi@ornek.test', pass: 'uzun-parola' }), isField('role'));
-  A.acc.remove(id); await assert.rejects(A.acc.login({ role: 'musteri', email: 'kisi@ornek.test', pass: 'uzun-parola' }), isField('pass'));
+  await A.acc.remove(id, 'uzun-parola'); await assert.rejects(A.acc.login({ role: 'musteri', email: 'kisi@ornek.test', pass: 'uzun-parola' }), isField('pass'));
 });
 test('kayıtsız e-posta ile yanlış parola aynı hatayı verir', async () => {
   const id = await A.acc.register({ role: 'musteri', name: 'Biri', email: 'var@ornek.test', pass: 'uzun-parola' }), msg = email => A.acc.login({ role: 'musteri', email, pass: 'yanlis-parola' }).catch(e => e.message);
-  assert.equal(await msg('var@ornek.test'), await msg('yok@ornek.test')); A.acc.remove(id);
+  assert.equal(await msg('var@ornek.test'), await msg('yok@ornek.test')); await A.acc.remove(id, 'uzun-parola');
 });
 test('eksik veya geçersiz kayıt alanı reddedilir', async () => {
   const ok = { role: 'musteri', name: 'Biri', email: 'biri@ornek.test', pass: 'uzun-parola' }, id = await A.acc.register(ok);
   for (const [f, x] of [['name', { name: ' ' }], ['email', { email: 'biri@' }], ['email', {}], ['pass', { email: 'b@ornek.test', pass: '1234567' }]]) await assert.rejects(A.acc.register({ ...ok, ...x }), isField(f), f);
   for (const [f, x] of [['title', { title: '' }], ['district', { district: 'kadikoy' }], ['max', { max: '40' }], ['price', { price: '' }], ['style', { f: { space: ['Dış mekan'] } }], ['open', { open: false }]]) await assert.rejects(A.acc.register({ ...ok, role: 'isletme', biz: { ...BIZ, ...x } }), isField(f), f);
-  A.acc.remove(id);
+  await A.acc.remove(id, 'uzun-parola');
 });
 test('kayıt olan işletme aramada çıkar, bilgisi değişince yenilenir, silinince kalkar', async () => {
   const n = A.VENDORS.length, id = await A.acc.register({ role: 'isletme', name: 'Yetkili', email: 'isletme@ornek.test', pass: 'uzun-parola', biz: BIZ }), sup = A.acc.get(id).sup;
   const found = city => A.search({ cat: 'salon', city, district: city === 'bursa' ? 'nilufer' : 'cankaya', date: '2027-06-12', guests: 200, radius: 40, filters: {}, sort: 'onerilen' }).list.find(r => r.v.id === sup);
   const v = found('bursa').v; assert.equal(found('bursa').st, 'free'); assert.equal(v.verified, false); assert.equal(A.entity(v).aggregateRating, undefined); assert.match(A.vendorMeta(v).desc, /Yeni işletme/);
-  A.acc.update(id, { name: 'Yetkili', email: 'isletme@ornek.test', biz: { ...BIZ, city: 'ankara', district: 'cankaya' } }); assert.equal(found('bursa'), undefined); assert.ok(found('ankara')); assert.equal(A.acc.ownerOf(sup), id);
-  A.acc.remove(id); assert.equal(A.byId(sup), undefined); assert.equal(found('ankara'), undefined); assert.equal(A.VENDORS.length, n);
+  A.acc.update(id, { name: 'Yetkili', biz: { ...BIZ, city: 'ankara', district: 'cankaya' } }); assert.equal(found('bursa'), undefined); assert.ok(found('ankara')); assert.equal(A.acc.ownerOf(sup), id);
+  await A.acc.remove(id, 'uzun-parola'); assert.equal(A.byId(sup), undefined); assert.equal(found('ankara'), undefined); assert.equal(A.VENDORS.length, n);
 });
 test('işletme metni HTML etiketi veya nitelik açamaz, örnek işletmenin kimliğini alamaz', () => {
   const v = A.acc.vendorOf({ ...BIZ, title: '<img src=x onerror="a()">', desc: "'><script>" }); assert.doesNotMatch(v.name + v.desc, /[<>"'`]/);

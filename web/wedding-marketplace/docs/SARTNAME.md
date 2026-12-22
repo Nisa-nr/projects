@@ -10,7 +10,7 @@ Düğün salonunu, yemeği ve müziği **ayrı ayrı** seçmek isteyen çiftler 
 |---|---|---|
 | Müsaitlik, filtre, yarıçap, bütçe, çakışma denetimi | Çalışıyor (`js/engine.js`) | Aynı kurallar API ve veritabanında |
 | Teklif isteği, tedarikçi teyidi, opsiyon, rezervasyon | Tek tarayıcıda uçtan uca çalışıyor | Hesap, bildirim ve e-posta ile |
-| Opsiyonun 72 saat sonra düşmesi | Durum makinesinde tanımlı, zamanlayıcı yok | Zamanlanmış iş |
+| Opsiyonun 72 saat sonra düşmesi | Çalışır; site açıkken denetlenir | Zamanlanmış iş |
 | Tedarikçiler, fiyatlar, puanlar, yorumlar | Kurgu: 40'ı elle yazıldı, 7 binden fazlası 973 ilçeye üretildi (`js/samples.js`) | Doğrulanmış işletme kaydı |
 | Statik SEO sayfaları, JSON-LD, site haritası | Üretiliyor (`npm run build`) | Sunucu tarafında üretilir |
 | Ödeme ve kapora | Yok | 2. aşama |
@@ -243,18 +243,30 @@ Takvimin güncel kalması ürünün en zor kısmıdır. Önlemler: 14 gündür a
 - Aynı e-postayla hem müşteri hem işletme hesabı açılabilir. Bilgiler diğer türe aitse bu, yalnızca parola doğruysa söylenir.
 - Hatalı parola ile kayıtsız e-posta aynı iletiyi alır.
 - İşletme kategorisi kayıttan sonra değişmez; paketler ve gelen istekler ona bağlıdır.
-- Hesap silinince ilan, gelen istekler ve kayıtlı plan da silinir.
+- Hesap silinince ilan, gelen istekler ve kayıtlı plan da silinir; o hesap için ayrılmış günler açılır.
+- Parola en az 10 karakterdir. Yalnızca rakam, bilinen kalıplar (parola123, qwerty, takım adları) ve kişinin adı veya e-postası kabul edilmez. Büyük harf ya da simge zorunluluğu yoktur.
+- E-posta, parola ve hesap silme için şimdiki parola yeniden istenir. Açık kalmış bir oturumla hesap ele geçirilemez.
+- Çıkışta arama, plan, süzgeç, not ve onay kutusu sıfırlanır; aynı bilgisayardaki sonraki kişiye kalmaz.
+- Bir sekmede yapılan çıkış, silme ve parola değişikliği açık olan öbür sekmelere de yansır.
+- Sahibi olan işletmeye örnek hesap düğmesiyle girilemez. Örnek işletme hesabı gerçek hesapların isteklerini görmez.
 
 | Konu | Prototip | Gerçek sistem |
 |---|---|---|
 | Hesap kaydı | Tarayıcının `localStorage` alanı | PostgreSQL |
-| Parola | PBKDF2-SHA-256, 310.000 tur, kişiye özel tuz | argon2id, sunucuda |
-| Oturum | Tarayıcıdaki hesap kimliği | `HttpOnly`, `Secure`, `SameSite=Lax` çerez; süreli ve iptal edilebilir |
-| Deneme sınırı | Yok | IP ve hesap başına sınır, artan bekleme |
+| Parola | PBKDF2-SHA-256, 600.000 tur, kişiye özel tuz; eski kayıt girişte güçlendirilir | argon2id, sunucuda |
+| Oturum | Tarayıcıdaki hesap kimliği, 2 saat işlem yapılmazsa kapanır | `HttpOnly`, `Secure`, `SameSite=Lax` çerez; süreli ve iptal edilebilir |
+| Deneme sınırı | E-posta başına 5 hatadan sonra 30 saniye, her hatada iki katı, en çok 15 dakika | IP ve hesap başına sınır, artan bekleme |
 | E-posta doğrulama, parola sıfırlama | Yok | Var |
 | Yetki | Arayüz gizler | Sunucu her istekte denetler, veritabanında satır düzeyinde yetki |
 
-Prototipteki giriş akışı gösterir, güvenlik sağlamaz: tarayıcıyı kullanan kişi kayıtları görebilir. Yayına alınacak sürümde bu katmanın tamamı sunucuya taşınır.
+**Prototipin sınırı.** Bu önlemler siteyi arayüzünden kullanan birine karşıdır. Sunucu olmadığı için şunlar kapatılamaz ve gerçek kullanıcıyla yayına engeldir:
+
+- Bilgisayarı kullanan kişi geliştirici araçlarından kayıtları okuyabilir, değiştirebilir, oturumu ve deneme sayacını elle ayarlayabilir.
+- Kayıtlı ad, e-posta ve notlar şifreli değildir; yalnızca parola özetlenir.
+- E-postanın kişiye ait olduğu doğrulanmaz, unutulan parola yenilenemez.
+- Aynı alan adındaki başka sayfalar (örneğin aynı kullanıcının öbür GitHub Pages projeleri) aynı depoyu okuyabilir.
+
+Yayına alınacak sürümde bu katmanın tamamı sunucuya taşınır.
 
 ## 12. Güven, hukuk, güvenlik
 
@@ -262,7 +274,9 @@ Prototipteki giriş akışı gösterir, güvenlik sağlamaz: tarayıcıyı kulla
 - **Yorum** yalnızca platformda tamamlanan rezervasyondan sonra yazılır.
 - **KVKK:** iletişim bilgisi yalnızca istek gönderilen tedarikçiye açılır; aydınlatma metni ve açık rıza ayrı tutulur; düğünden 12 ay sonra anonimleştirilir (süre önerisidir).
 - **Cayma hakkı:** Mesafeli Sözleşmeler Yönetmeliği md. 15, belirli tarihte yapılması gereken bazı hizmetleri (yiyecek-içecek tedariki, eğlence gibi) cayma hakkı dışında tutar. Düğün hizmetlerinin her birinin bu kapsama girip girmediği yayından önce bir hukukçuya sorulmalıdır.
-- **Güvenlik:** tedarikçi yalnızca kendi kaydını değiştirebilir (satır düzeyinde yetki), form uçlarında hız sınırı, kullanıcı metinleri kaçışlanarak basılır, içerik güvenlik politikası (CSP).
+- **Güvenlik, prototipte olanlar:** kullanıcı metinleri kaçışlanarak basılır; tarayıcıdan okunan her kayıt alan alan denetlenir; içerik güvenlik politikası (CSP) yalnızca sitenin kendi betiklerine izin verir ve sayfanın dışarı veri göndermesini kapatır; yüklenen fotoğraf yeniden çizilir, içindeki konum bilgisi kalmaz; önizleme sunucusu yalnızca bu bilgisayara açıktır ve güvenlik başlıklarını gönderir. Denetimler `test/security.test.mjs` dosyasındadır.
+- **Güvenlik, sunucuyla gelecekler:** satır düzeyinde yetki (tedarikçi yalnızca kendi kaydını değiştirir), form uçlarında hız sınırı, `frame-ancestors` ve HSTS başlıkları, istek sahteciliğine karşı belirteç, kayıt izleri.
+- **Dış kaynak:** yazı tipleri Google Fonts'tan gelir, ziyaretçinin IP adresi Google'a iletilir. Yayından önce yazı tipleri siteye taşınmalıdır (KVKK).
 
 ## 13. Kalite hedefleri
 

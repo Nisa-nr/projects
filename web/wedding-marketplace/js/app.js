@@ -9,6 +9,9 @@
   const ST = { free: 'Müsait', hold: 'Opsiyonlu', booked: 'Dolu' };
   const RQ = { bekliyor: ['Yanıt bekliyor', 'hold'], teyit: ['Teyit edildi', 'free'], red: ['Dolu', 'booked'], kabul: ['Rezerve', 'free'], serbest: ['Serbest bırakıldı', 'booked'] };
 
+  const SORT = { onerilen: 'Önerilen', ucuz: 'Fiyat, artan', pahali: 'Fiyat, azalan', puan: 'En yüksek puan', yakin: 'En yakın', yanit: 'En hızlı yanıt' };
+  const HOLD = 2592e5, IDLE = 72e5; // opsiyon süresi 72 saat, işlem yapılmayan oturum 2 saat
+
   const noCand = () => ({ salon: [], yemek: [], muzik: [] });
   const defDate = () => { // varsayılan: haziranın ikinci cumartesisi
     let y = A.parse(today).getFullYear(), d;
@@ -16,51 +19,77 @@
     return A.iso(d);
   };
   /* cand: favoriler. Kalp ile eklenir, karşılaştırmada yan yana durur, istenirse teklif onlara da gider. */
-  let S = { city: 'istanbul', district: '', date: defDate(), guests: 200, budget: 0, cat: 'salon', radius: 40, holds: true, verified: false, sort: 'onerilen', filters: { salon: {}, yemek: {}, muzik: {} }, maxPrice: {}, cart: {}, cand: { salon: [], yemek: [], muzik: [] }, ov: {}, reqs: [], form: {}, me: '', back: '', plans: {}, sup: 'cinaralti-bahce', month: '', seo: 'tarih-salon' };
-  let dlg = null, pop = null, touched = false, just = null, ok = false, shown = 0, sheet = false, more = 12, asked = '';
-  try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) { S = { ...S, ...old }; } } catch { /* depolama kapalı olabilir */ }
-  if (!A.isDate(S.date) || S.date < today) S.date = defDate();
-  if (!A.CITIES[S.city]) S.city = 'istanbul';
-  delete S.form.n; delete S.form.e; // eski sürümde burada dururdu, artık hesaptan gelir
-  /* Silinen veya başka ile taşınan işletme planlarda, silinen işletme isteklerde kalmasın. */
-  const purge = () => {
-    for (const p of [S, ...Object.values(S.plans)]) for (const c of CATS) { const here = id => A.byId(id)?.city === p.city; if (p.cart[c] && !here(p.cart[c].id)) delete p.cart[c]; p.cand[c] = (p.cand[c] || []).filter(here); }
-    for (const q of S.reqs) q.items = q.items.filter(i => A.byId(i.id)); S.reqs = S.reqs.filter(q => q.items.length);
+  /* Kayıttan okunan her alan burada denetlenir: eski sürümden kalan, bozulan veya elle değiştirilen kayıt sayfayı durduramaz, içine kod taşıyamaz.
+     Silinen veya başka ile taşınan işletme de planlardan ve isteklerden bu yolla düşer. */
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, arr = x => Array.isArray(x) ? x : [], txt = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', int = (x, lo, hi, d) => typeof x === 'number' && x >= lo && x <= hi ? Math.round(x) : d, known = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), per = fn => Object.fromEntries(CATS.map(c => [c, fn(c)]));
+  const pkgOf = (c, x) => int(x, 0, A.PACKS[c].length - 1, 0), vend = id => typeof id === 'string' ? A.byId(id) : undefined;
+  const tidyPlan = p => { // kişinin planı: hesap değişince saklanan ve geri gelen bölüm
+    p = obj(p); const city = known(A.CITIES, p.city) ? p.city : 'istanbul', cart = obj(p.cart), here = (id, c) => vend(id)?.cat === c && vend(id).city === city;
+    return { city, district: A.district(city, txt(p.district, 60)) ? p.district : '', date: A.isDate(p.date) && p.date >= today ? p.date : defDate(), guests: int(p.guests, 20, 1500, 200), budget: int(p.budget, 0, 1e9, 0),
+      cart: Object.fromEntries(CATS.filter(c => here(obj(cart[c]).id, c)).map(c => [c, { id: cart[c].id, pkg: pkgOf(c, cart[c].pkg) }])), cand: per(c => [...new Set(arr(obj(p.cand)[c]))].filter(id => here(id, c))), maxPrice: per(c => int(obj(p.maxPrice)[c], 0, 1e9, 0)),
+      filters: per(c => Object.fromEntries(A.FILTERS[c].map(g => [g.k, g.opts.filter(o => arr(obj(obj(p.filters)[c])[g.k]).includes(o))]).filter(x => x[1].length))) };
   };
-  purge();
+  const tidyReq = q => {
+    q = obj(q); if (!known(A.CITIES, q.city) || !A.isDate(q.date) || !/^[\w-]{1,40}$/.test(txt(q.id, 41))) return [];
+    const items = arr(q.items).map(obj).filter(i => vend(i.id) && known(RQ, i.st)).map(i => ({ id: i.id, pkg: pkgOf(vend(i.id).cat, i.pkg), role: i.role === 'aday' ? 'aday' : 'secim', sum: int(i.sum, 0, 1e12, 0), st: i.st, ...(i.st === 'teyit' ? { t: int(i.t, 0, Date.now(), Date.now()) } : {}) }));
+    return items.length ? [{ id: q.id, at: txt(q.at, 60), date: q.date, city: q.city, district: A.CITIES[q.city].districts.some(d => d.name === q.district) ? q.district : '', guests: int(q.guests, 20, 1500, 20), by: txt(q.by, 90), name: txt(q.name, 80), email: txt(q.email, 120), note: txt(q.note, 500), items }] : [];
+  };
+  const tidy = o => {
+    o = obj(o); return { ...tidyPlan(o), cat: known(A.CATS, o.cat) ? o.cat : 'salon', radius: int(o.radius, 5, 120, 40), holds: o.holds !== false, verified: o.verified === true, sort: known(SORT, o.sort) ? o.sort : 'onerilen',
+      ov: Object.fromEntries(Object.entries(obj(o.ov)).filter(x => vend(x[0])).map(([id, d]) => [id, Object.fromEntries(Object.entries(obj(d)).filter(([k, st]) => A.isDate(k) && known(ST, st)))])), reqs: arr(o.reqs).flatMap(tidyReq), form: { t: txt(obj(o.form).t, 500), x: obj(o.form).x !== false },
+      me: txt(o.me, 90), back: txt(o.back, 90), till: int(o.till, 0, 9e15, 0), plans: Object.fromEntries(Object.entries(obj(o.plans)).filter(([id]) => id === 'ornek' || A.acc.get(id)).map(([id, p]) => [id, tidyPlan(p)])), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(txt(o.month, 8)) ? o.month : '', seo: txt(o.seo, 40) || 'tarih-salon' };
+  };
+  const parse = s => { try { return JSON.parse(s); } catch { return null; } };
+  let saved = null, shut = false; try { saved = localStorage.getItem(KEY); } catch { shut = true; /* depolama kapalı: her şey sayfa açıkken yaşar */ }
+  let S = tidy(parse(saved)), dlg = null, pop = null, touched = false, just = null, ok = false, shown = 0, sheet = false, more = 12, asked = '', last = '', lost = null;
+  const purge = () => { S = tidy(S); }, snap = () => JSON.stringify({ city: S.city, district: S.district, cart: S.cart, cand: S.cand, maxPrice: S.maxPrice });
   { // Statik sayfalardan gelen bağlantı: ?sehir=izmir&ilce=urla&tarih=2027-06-12&kisi=150&kategori=yemek&sec=ege-otlari
     const q = new URLSearchParams(location.search), g = +q.get('kisi');
-    if (A.CITIES[q.get('sehir')]) { if (q.get('sehir') !== S.city) { S.cart = {}; S.cand = noCand(); } S.city = q.get('sehir'); S.district = q.get('ilce') || ''; }
+    if (known(A.CITIES, q.get('sehir'))) { if (q.get('sehir') !== S.city) { if (Object.keys(S.cart).length) lost = [snap(), `${A.CITIES[q.get('sehir')].name} açıldı, ${A.CITIES[S.city].name} planın temizlendi`]; S.cart = {}; S.cand = noCand(); } S.city = q.get('sehir'); S.district = q.get('ilce') || ''; }
     if (A.isDate(q.get('tarih')) && q.get('tarih') >= today) S.date = q.get('tarih');
     if (g >= 20 && g <= 1500) S.guests = g;
-    if (A.CATS[q.get('kategori')]) S.cat = q.get('kategori');
+    if (known(A.CATS, q.get('kategori'))) S.cat = q.get('kategori');
     const v = A.byId(q.get('sec')); if (v && v.city === S.city) { S.cart[v.cat] = { id: v.id, pkg: 0 }; S.cat = v.cat; }
     if (!A.district(S.city, S.district)) S.district = '';
+    if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* adres değişmezse sorun değil */ } // yenilemede aynı bağlantı planı yeniden temizlemesin
   }
   const dName = () => A.district(S.city, S.district)?.name || '', where = () => A.placeName(S.city, dName()), hub = () => dName() && dName() !== 'Merkez' ? dName() : A.CITIES[S.city].name;
 
   /* ---- Oturum ---- S.me: '' misafir, 'ornek' örnek müşteri, 'ornek:<işletme>' örnek işletme, 'u…' kayıtlı hesap */
   const acc = id => {
     if (!id) return null; if (id === 'ornek') return { id, role: 'musteri', name: 'Elif ve Can', email: 'elifcan@ornek.example', demo: 1 };
-    if (id.startsWith('ornek:')) { const v = A.byId(id.slice(6)); return v ? { id, role: 'isletme', name: v.name, email: '', sup: v.id, demo: 1 } : null; }
+    if (id.startsWith('ornek:')) { const v = A.byId(id.slice(6)); return v && !A.acc.ownerOf(v.id) ? { id, role: 'isletme', name: v.name, email: '', sup: v.id, demo: 1 } : null; } // sahibi olan işletmeye parolasız girilemez
     return A.acc.get(id) || null;
   };
-  const me = () => acc(S.me), role = () => me()?.role || 'misafir', owned = () => S.reqs.filter(r => r.by === S.me);
-  const PLAN = ['city', 'district', 'date', 'guests', 'budget', 'cart', 'cand', 'maxPrice'];
+  const me = () => acc(S.me), role = () => me()?.role || 'misafir', firm = () => me()?.sup, owned = () => S.reqs.filter(r => S.me && r.by === S.me);
+  /* İşletmenin gördüğü istekler. Örnek işletme hesabı herkese açıktır: yalnızca örnek müşterinin ve oraya geçen kişinin istekleri görünür. */
+  const inbox = u => S.reqs.filter(r => !u.demo || r.by === 'ornek' || S.back && r.by === S.back);
   /* Hesap değişince müşterinin planı kendi hesabında kalır, yeni gelen kendi planını görür. Misafirken kurulan plan girişte kaybolmaz. */
   const sign = id => {
     const was = role(), blank = !Object.keys(S.cart).length && CATS.every(c => !S.cand[c].length);
-    if (was === 'musteri') { S.plans[S.me] = JSON.parse(JSON.stringify(Object.fromEntries(PLAN.map(k => [k, S[k]])))); S.cart = {}; S.cand = noCand(); S.budget = 0; }
-    S.me = id; S.back = ''; const now = me();
-    if (now?.role === 'musteri') { const p = S.plans[id]; if (p && (was === 'musteri' || blank)) { Object.assign(S, JSON.parse(JSON.stringify(p))); if (S.date < today) S.date = defDate(); } for (const q of S.reqs) q.by ||= id; }
-    if (now?.role === 'isletme') { S.sup = now.sup; S.month = ''; }
+    if (was === 'musteri') S.plans[S.me] = tidyPlan(S);
+    if (S.me && was !== 'isletme') S = { ...tidy({}), ov: S.ov, reqs: S.reqs, plans: S.plans, seo: S.seo }; // tarih, ilçe, süzgeç ve not sonraki kişiye kalmaz
+    S.me = id; S.back = ''; S.till = id ? Date.now() + IDLE : 0; S.month = ''; S.form = { t: '', x: true }; ok = false; last = ''; const now = me();
+    if (now?.role === 'musteri') { const p = S.plans[id]; if (p && (was === 'musteri' || blank)) Object.assign(S, tidyPlan(p)); for (const q of S.reqs) if (!q.by && q.email === now.email) q.by = id; } // sahibi yazılmamış eski istek yalnızca aynı e-postalı hesaba bağlanır
   };
-  if (S.me && !me()) S.me = ''; if (role() === 'isletme') S.sup = me().sup;
+  const free = (id, d) => { if (A.status(A.byId(id), d, S.ov) === 'hold') setOv(id, d, 'free'); };
+  const lapse = () => { for (const r of S.reqs) for (const i of r.items) if (i.st === 'teyit' && Date.now() - i.t > HOLD) { i.st = 'serbest'; free(i.id, r.date); } }; // 72 saatte kabul edilmeyen teyit düşer
+  /* Başka sekmede yapılan giriş, çıkış, silme ve yanıtlar her işlemden önce alınır; yoksa bu sekme eski oturumu geri yazardı.
+     Arama ve plan sekmeye özgü kalır. Hesap değiştiyse true döner ve bekleyen tıklama uygulanmaz. */
+  const pull = () => {
+    const was = S.me, fresh = A.acc.sync(); let x = saved, late = false; if (!shut) try { x = localStorage.getItem(KEY); } catch { /* okunamadı */ }
+    if (x !== saved) { saved = x; const n = tidy(parse(x)); if (n.me !== S.me) S = n; else for (const k of ['reqs', 'ov', 'plans', 'back']) S[k] = n[k]; S.till = Math.max(S.till, n.till); }
+    if (fresh) { cards.clear(); purge(); }
+    lapse(); if (S.me && (!me() || (late = Date.now() > S.till))) sign('');
+    if (S.me === was) return false;
+    wipeForms(); dlg = pop = null; sheet = false; toast(late ? 'Uzun süre işlem yapılmadığı için oturumun kapandı' : S.me ? `${me().name} hesabı başka sekmede açıldı` : 'Oturumun başka sekmede kapandı'); return true;
+  };
+  const stamp = () => { if (S.me && S.till < Date.now() + IDLE - 6e4) S.till = Date.now() + IDLE; };
 
   const query = (cat = S.cat) => ({ cat, city: S.city, district: S.district, date: S.date, guests: S.guests, radius: S.radius, venue: S.cart.salon && A.byId(S.cart.salon.id).city === S.city ? A.byId(S.cart.salon.id) : null, filters: S.filters[cat], maxPrice: S.maxPrice[cat], holds: S.holds, verified: S.verified, sort: S.sort, ov: S.ov, budget: S.budget });
   const plainQ = (cat, x) => ({ ...query(cat), filters: {}, maxPrice: 0, verified: false, holds: true, ...x });
   const freeCount = (cat, x) => A.search(plainQ(cat, x)).list.filter(r => r.st === 'free').length;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* yok say */ } };
+  const save = () => { const x = JSON.stringify(S); if (shut || x === saved) return; try { localStorage.setItem(KEY, saved = x); } catch { shut = true; /* yer kalmadı */ } };
   const hush = () => $('toast').classList.add('opacity-0', 'pointer-events-none');
   let tt; const toast = (m, act) => {
     const t = $('toast'); t.innerHTML = `<span class="py-2">${esc(m)}</span>${act ? `<button class="min-h-11 flex-none font-semibold text-gold-soft underline underline-offset-4" data-act="${act[1]}" data-v="${act[2]}">${esc(act[0])}</button>` : ''}`;
@@ -127,7 +156,7 @@
   const chips = () => {
     const g = A.FILTERS[S.cat][0], on = S.filters[S.cat][g.k] || [], n = nFil();
     $('chips').innerHTML = `<button class="chip border-ink font-semibold" data-act="filters" data-k="fl">${ico('sliders')}Filtreler${n ? ` (${n})` : ''}</button>` + g.opts.map(o => `<button class="chip" data-act="chip" data-v="${o}" data-k="q${o}" aria-pressed="${on.includes(o)}">${o}</button>`).join('') +
-      `<label class="relative sm:ml-auto"><span class="sr-only">Sırala</span><select id="sort" class="chip appearance-none pr-4 text-base">${Object.entries({ onerilen: 'Önerilen', ucuz: 'Fiyat, artan', pahali: 'Fiyat, azalan', puan: 'En yüksek puan', yakin: 'En yakın', yanit: 'En hızlı yanıt' }).map(([k, t]) => `<option value="${k}" ${k === S.sort ? 'selected' : ''}>${k === S.sort ? 'Sırala: ' + low(t) : t}</option>`).join('')}</select></label>`;
+      `<label class="relative sm:ml-auto"><span class="sr-only">Sırala</span><select id="sort" class="chip appearance-none pr-4 text-base">${Object.entries(SORT).map(([k, t]) => `<option value="${k}" ${k === S.sort ? 'selected' : ''}>${k === S.sort ? 'Sırala: ' + low(t) : t}</option>`).join('')}</select></label>`;
   };
   const cards = new Map(), put = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
   const card = ({ v, st, dist, own }) => { // kart bir kez kurulur; sonra yalnızca değişen parçaları yenilenir
@@ -170,7 +199,7 @@
   const mine = () => owned().filter(r => r.date === S.date).flatMap(r => r.items.filter(i => i.st === 'teyit').map(i => i.id));
   const warns = () => A.conflicts(S.cart, { ...S, mine: mine() });
   const note = k => `<p class="mt-2 rounded-xl px-3 py-2 text-sm font-medium ${k.block ? 'bg-danger-bg text-danger' : 'bg-hold-bg text-hold'}">${esc(k.msg)}</p>`;
-  const share = t => t.sum ? `<div class="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-sand" aria-hidden="true">${CATS.map((c, i) => `<i class="block transition-[width] duration-500 ${['bg-sage', 'bg-gold', 'bg-plum'][i]}" style="width:${t[c] / t.sum * 100}%"></i>`).join('')}</div><p class="mt-2 flex flex-wrap gap-x-4 text-sm">${CATS.map((c, i) => t[c] ? `<span class="num inline-flex items-center gap-1.5"><i class="size-2.5 rounded-full ${['bg-sage', 'bg-gold', 'bg-plum'][i]}"></i>${A.CATS[c].one} %${Math.round(t[c] / t.sum * 100)}</span>` : '').join('')}</p>` : '';
+  const share = t => t.sum ? `<div class="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-sand" aria-hidden="true">${CATS.map((c, i) => `<i class="block transition-[width] duration-500 ${['bg-sage', 'bg-gold', 'bg-plum'][i]}" data-w="${t[c] / t.sum * 100}"></i>`).join('')}</div><p class="mt-2 flex flex-wrap gap-x-4 text-sm">${CATS.map((c, i) => t[c] ? `<span class="num inline-flex items-center gap-1.5"><i class="size-2.5 rounded-full ${['bg-sage', 'bg-gold', 'bg-plum'][i]}"></i>${A.CATS[c].one} %${Math.round(t[c] / t.sum * 100)}</span>` : '').join('')}</p>` : '';
   const pkgSel = (c, x, id) => `<select id="${id}-${c}" data-pkg="${c}" aria-label="${A.byId(x.id).name} paketi" class="pack min-h-11 min-w-0 rounded-lg border-0 py-0 pr-6 pl-0 text-base text-sage underline decoration-sage/30 underline-offset-4">${A.PACKS[c].map((p, i) => `<option value="${i}" ${i === x.pkg ? 'selected' : ''}>${p.name}, ${A.tl(A.price(A.byId(x.id), i))}</option>`).join('')}</select>`;
   const plan = () => {
     const t = A.total(S.cart, S.guests), cf = warns(), left = CATS.filter(c => !S.cart[c]), bad = cf.some(k => k.block);
@@ -191,7 +220,7 @@
       ${S.budget && t.sum ? `<p class="mt-1 text-[15px] font-semibold ${t.sum <= S.budget ? 'text-free' : 'text-danger'}">${t.sum <= S.budget ? `Bütçenin ${A.tl(S.budget - t.sum)} altındasın` : `Bütçeni ${A.tl(t.sum - S.budget)} aşıyor`}</p>` : ''}
       <a class="btn mt-3 w-full px-3 ${!t.count || bad ? 'pointer-events-none bg-sand text-mute' : ''}" ${!t.count || bad ? 'aria-disabled="true" role="link"' : 'href="#karsilastir"'}>Teklifleri Karşılaştır &amp; Onayla</a></div>`;
     $('bar').innerHTML = `<div class="flex items-center gap-3 px-4 py-3"><button class="flex min-w-0 flex-1 items-center gap-3 text-left" data-act="sheet" data-k="sh1" aria-expanded="${sheet}"><span class="flex -space-x-3">${CATS.map(c => S.cart[c] ? `<img src="${A.byId(S.cart[c].id).img}" alt="" width="40" height="40" class="size-10 rounded-full border-2 border-white object-cover ${just === S.cart[c].id ? 'just' : ''}">` : `<span class="grid size-10 place-items-center rounded-full border-2 border-white bg-sand text-sm text-mute">${ico(c)}</span>`).join('')}</span><span class="min-w-0"><b class="num block text-lg leading-tight" data-sum="${t.sum}">${A.tl(t.sum)}</b><span class="text-sm">${t.count}/3 seçildi</span></span></button><button class="btn px-4" data-act="sheet" data-k="sh2">Planım</button></div>`;
-    count(t.sum);
+    $('plan').querySelectorAll('[data-w]').forEach(x => { x.style.width = x.dataset.w + '%'; }); count(t.sum); // satır içi stil yazılmaz, güvenlik politikası buna izin vermez
   };
   let raf; const count = to => { // toplam yumuşakça sayar
     const els = document.querySelectorAll('[data-sum]'), from = shown; shown = to; cancelAnimationFrame(raf); if (calm || from === to || !from) return;
@@ -241,11 +270,11 @@
   const reqs = () => {
     if (role() !== 'musteri') { $('reqs').innerHTML = gate(role() === 'isletme' ? 'Gelen istekler panelinde' : 'Tekliflerini görmek için giriş yap', role() === 'isletme' ? 'Bu sayfa müşteriler içindir. Sana gelen istekleri işletme panelinde yanıtlarsın.' : 'İstediğin teklifler ve işletmelerin yanıtları hesabında durur.'); return; }
     $('reqs').innerHTML = owned().length ? owned().map(r => {
-      const main = r.items.filter(i => i.role === 'secim'), yes = main.filter(i => i.st === 'teyit' || i.st === 'kabul').length, sum = main.reduce((a, i) => a + i.sum, 0), done = main.every(i => i.st === 'kabul');
+      const main = r.items.filter(i => i.role === 'secim'), yes = main.filter(i => i.st === 'teyit' || i.st === 'kabul').length, sum = main.reduce((a, i) => a + i.sum, 0), done = main.length > 0 && main.every(i => i.st === 'kabul');
       return `<article class="panel mt-8 p-6 sm:p-8"><div class="flex flex-wrap items-baseline justify-between gap-3"><h2 class="text-[28px]">${A.trDate(r.date, true)}</h2>${num(sum, 'text-2xl font-semibold text-ink')}</div><p class="mt-1">${A.placeName(r.city, r.district)}, ${r.guests} misafir, ${esc(r.name)}. Gönderim: ${esc(r.at)}</p>
       <ol class="mt-6 grid grid-cols-3 gap-2 text-sm font-semibold">${[['İstek gönderildi', 1], [`Teyit ${yes}/${main.length}`, yes === main.length], ['Tarih ayrıldı', done]].map(([x, d]) => `<li class="border-t-4 pt-2 ${d ? 'border-sage text-sage' : 'border-line text-mute'}">${x}</li>`).join('')}</ol>
       <ul class="mt-6 grid gap-x-8 md:grid-cols-2">${r.items.map(i => { const v = A.byId(i.id); return `<li class="flex items-center gap-4 border-b border-line py-4">${thumb(v)}<div class="flex-1"><b>${v.name}</b><p class="text-sm">${A.PACKS[v.cat][i.pkg].name} paket, ${num(i.sum)}${i.role === 'aday' ? ', favori' : ''}</p>${i.st === 'bekliyor' ? `<button class="btn-text text-sm" data-act="gosup" data-v="${v.id}">İşletme olarak yanıtla</button>` : ''}</div><span class="badge ${RQ[i.st][1]}">${RQ[i.st][0]}</span></li>`; }).join('')}</ul>
-      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">${done ? '<b class="text-free">Tarihin ayrıldı. Takvimlerde dolu görünüyor.</b>' : yes === main.length ? `<button class="btn" data-act="accept" data-v="${r.id}">Hepsini kabul et, tarihi ayır</button>` : '<span>Seçtiklerinin hepsi teyit verince tarihi ayırabilirsin.</span>'}<button class="btn-text" data-act="delreq" data-v="${r.id}">İsteği sil</button></div></article>`;
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">${done ? '<b class="text-free">Tarihin ayrıldı. Takvimlerde dolu görünüyor.</b>' : !main.length ? '<span>Seçtiğin işletme artık listede değil. Yeni bir istek gönderebilirsin.</span>' : yes === main.length ? `<button class="btn" data-act="accept" data-v="${r.id}">Hepsini kabul et, tarihi ayır</button>` : '<span>Seçtiklerinin hepsi teyit verince tarihi ayırabilirsin.</span>'}<button class="btn-text" data-act="delreq" data-v="${r.id}">İsteği sil</button></div></article>`;
     }).join('') : '<div class="panel mt-8 grid justify-items-start gap-4 p-8"><h2 class="text-2xl">Henüz teklif istemedin</h2><p>Planına salon, yemek veya müzik ekle ve teklif iste. Yanıtlar burada toplanır.</p><a class="btn" href="#planla">Planlamaya Başla</a></div>';
   };
 
@@ -258,16 +287,16 @@
       <div class="mt-9 flex flex-wrap gap-3">${u ? '<button class="btn" data-act="out" data-v="kayit/isletme">Çıkış yap ve işletme hesabı aç</button>' : '<a class="btn" href="#kayit/isletme">İşletme Kaydı Aç</a><a class="btn-line" href="#giris/isletme">Giriş Yap</a>'}</div>
       ${u ? '' : '<p class="mt-6">Önce paneli görmek ister misin? <button class="btn-text" data-act="demo" data-v="ornek:cinaralti-bahce">Örnek işletmeyle dene</button></p>'}`; return;
     }
-    const v = A.byId(S.sup), m = S.month || S.date.slice(0, 7), n = { free: 0, hold: 0, booked: 0 }; month(m, '', d => n[A.status(v, d, S.ov)]++);
-    const can = r => A.transition(A.status(v, r.date, S.ov), 'hold'), inbox = S.reqs.flatMap(r => r.items.filter(i => i.id === v.id).map(i => ({ r, i }))), back = acc(S.back);
-    const others = u.demo ? [...new Set(S.reqs.flatMap(r => r.items.filter(i => i.st === 'bekliyor' && i.id !== v.id && !A.acc.ownerOf(i.id)).map(i => i.id)))] : [];
+    const v = A.byId(u.sup), m = S.month || S.date.slice(0, 7), n = { free: 0, hold: 0, booked: 0 }; month(m, '', d => n[A.status(v, d, S.ov)]++);
+    const can = r => A.transition(A.status(v, r.date, S.ov), 'hold'), box = inbox(u).flatMap(r => r.items.filter(i => i.id === v.id).map(i => ({ r, i }))), back = acc(S.back);
+    const others = u.demo ? [...new Set(inbox(u).flatMap(r => r.items.filter(i => i.st === 'bekliyor' && i.id !== v.id && !A.acc.ownerOf(i.id)).map(i => i.id)))] : [];
     $('sup').innerHTML = `${u.demo ? `<div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-hold-bg px-5 py-3 text-hold"><p>Örnek işletme hesabındasın. Yanıtların bu tarayıcıda gerçek gibi işler.</p>${back ? `<button class="btn-line" data-act="back">${esc(back.name)} hesabına dön</button>` : ''}</div>` : ''}
       <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">${thumb(v, 'size-20')}<div class="min-w-0 flex-1"><h2 class="text-[28px]">${v.name}</h2><p>${A.placeName(v.city, v.district)}. ${v.verified ? 'Doğrulanmış işletme' : 'Doğrulama bekliyor'}</p></div><div class="flex flex-wrap gap-3"><button class="btn-line" data-act="seen">Aramada gör</button>${u.demo ? '' : '<a class="btn-line" href="#hesap">Bilgileri düzenle</a>'}</div></div>
       <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]"><div class="panel p-5 sm:p-8"><h2 class="text-2xl">Takvimin</h2><p class="mt-1 mb-6">Bir güne dokun: müsait, opsiyonlu, dolu sırasıyla değişir. Aramaya hemen yansır.</p>
       ${mNav(m, 's')}${vendorCal(v, m, 'cycle', true)}</div><div>
       <div class="grid grid-cols-3 gap-2">${Object.keys(ST).map(k => `<div class="${k} rounded-2xl p-4 text-sm"><span class="num block text-3xl font-semibold">${n[k]}</span>gün ${low(ST[k])}</div>`).join('')}</div>
       ${S.ov[v.id] ? '<button class="btn-text mt-2" data-act="resetcal">Takvimi başa döndür</button>' : ''}
-      <h2 class="mt-8 text-2xl">Gelen istekler</h2>${inbox.length ? inbox.map(({ r, i }) => `<div class="panel mt-4 p-5"><b>${A.trDate(r.date, true)}</b><p>${esc(r.name)}, ${r.guests} misafir, ${A.PACKS[v.cat][i.pkg].name} paket, ${num(i.sum)}</p><p class="text-[15px] break-words">${esc(r.email)}</p>${r.note ? `<p class="mt-1">Not: ${esc(r.note)}</p>` : ''}<div class="mt-4 flex flex-wrap gap-3">${i.st === 'bekliyor' ? `<button class="btn" data-act="yes" data-v="${r.id}" data-k="y${r.id}" ${can(r) ? '' : 'disabled'}>Teyit et, 72 saat ayır</button><button class="btn-line" data-act="no" data-v="${r.id}">Dolu bildir</button>${can(r) ? '' : `<p class="text-sm">Tarih şu an ${low(ST[A.status(v, r.date, S.ov)])}. Teyit etmek için önce takvimden müsait yap.</p>`}` : `<span class="badge ${RQ[i.st][1]}">${RQ[i.st][0]}</span>`}</div></div>`).join('') : '<p class="mt-2">Henüz istek gelmedi. Bir müşteri teklif isteyince burada görünür.</p>'}
+      <h2 class="mt-8 text-2xl">Gelen istekler</h2>${box.length ? box.map(({ r, i }) => `<div class="panel mt-4 p-5"><b>${A.trDate(r.date, true)}</b><p>${esc(r.name)}, ${r.guests} misafir, ${A.PACKS[v.cat][i.pkg].name} paket, ${num(i.sum)}</p><p class="text-[15px] break-words">${esc(r.email)}</p>${r.note ? `<p class="mt-1">Not: ${esc(r.note)}</p>` : ''}<div class="mt-4 flex flex-wrap gap-3">${i.st === 'bekliyor' ? `<button class="btn" data-act="yes" data-v="${r.id}" data-k="y${r.id}" ${can(r) ? '' : 'disabled'}>Teyit et, 72 saat ayır</button><button class="btn-line" data-act="no" data-v="${r.id}">Dolu bildir</button>${can(r) ? '' : `<p class="text-sm">Tarih şu an ${low(ST[A.status(v, r.date, S.ov)])}. Teyit etmek için önce takvimden müsait yap.</p>`}` : `<span class="badge ${RQ[i.st][1]}">${RQ[i.st][0]}</span>`}</div></div>`).join('') : '<p class="mt-2">Henüz istek gelmedi. Bir müşteri teklif isteyince burada görünür.</p>'}
       ${others.length ? `<p class="mt-6 font-semibold text-ink">Yanıt bekleyen diğer örnek işletmeler</p><div class="mt-2 flex flex-wrap gap-2">${others.map(id => `<button class="chip" data-act="gosup" data-v="${id}">${A.byId(id).name}</button>`).join('')}</div>` : ''}</div></div>`;
   };
 
@@ -282,7 +311,9 @@
   const errAt = k => err?.field === k ? `<span id="e-${k}" class="text-sm font-medium text-danger">${esc(err.message)}</span>` : '';
   const bad = k => err?.field === k ? `aria-invalid="true" aria-describedby="e-${k}"` : '';
   const inp = (d, k, t, attr = '') => `<label class="label">${t}<input class="field" id="d-${k}" name="${k}" value="${esc(d[k] ?? '')}" ${attr} ${bad(k)}>${errAt(k)}</label>`;
-  const passIn = (d, auto) => `<div class="label"><label for="d-pass">Parola${auto === 'new-password' ? ' <span class="font-normal text-mute">(en az 8 karakter)</span>' : ''}</label><span class="relative block"><input class="field pr-22" id="d-pass" name="pass" type="password" value="${esc(d.pass ?? '')}" required minlength="8" maxlength="128" autocomplete="${auto}" ${bad('pass')}><button type="button" class="absolute inset-y-0 right-1 min-w-11 rounded-lg px-3 text-sm font-semibold text-sage" data-act="peek" aria-pressed="false" aria-label="Parolayı göster">Göster</button></span>${errAt('pass')}</div>`;
+  /* Yazılan parola sayfanın HTML'ine girmez, çizimden sonra yalnızca kutunun değerine konur (fill). */
+  const passIn = (k, t, auto, attr = 'required') => `<div class="label"><label for="d-${k}">${t}</label><span class="relative block"><input class="field pr-22" id="d-${k}" name="${k}" type="password" ${attr} maxlength="128" autocomplete="${auto}" ${bad(k)}><button type="button" class="absolute inset-y-0 right-1 min-w-11 rounded-lg px-3 text-sm font-semibold text-sage" data-act="peek" aria-pressed="false" aria-label="Parolayı göster">Göster</button></span>${errAt(k)}</div>`, soft = t => ` <span class="font-normal text-mute">(${t})</span>`;
+  const fill = () => document.querySelectorAll('[data-draft] input[type=password]').forEach(x => { x.value = D[x.form.dataset.draft]?.[x.name] ?? ''; });
   const pick = (d, k, t, opts, none) => `<label class="label">${t}<select class="field" id="d-${k}" name="${k}" required ${bad(k)}>${none ? `<option value="">${none}</option>` : ''}${opts.map(([v, n]) => `<option value="${v}" ${v === d[k] ? 'selected' : ''}>${n}</option>`).join('')}</select>${errAt(k)}</label>`;
   const fee = { salon: 'Salon kirası, başlangıç (TL)', yemek: 'Kişi başı fiyat, başlangıç (TL)', muzik: 'Etkinlik ücreti, başlangıç (TL)' };
   const bizForm = (d, edit) => { // kategori kayıttan sonra değişmez: gelen istekler ve paketler ona bağlıdır
@@ -296,7 +327,7 @@
       <div class="flex items-center gap-4">${d.img ? `<img src="${esc(d.img)}" alt="Eklediğin fotoğraf" class="h-20 w-27 rounded-xl object-cover">` : ''}<label class="label flex-1"><span>Fotoğraf <span class="font-normal text-mute">(isteğe bağlı)</span></span><input type="file" id="d-photo" accept="image/jpeg,image/png,image/webp" class="field cursor-pointer py-2.5 text-[15px] file:mr-3 file:rounded-lg file:border-0 file:bg-sand file:px-3 file:py-1 file:font-semibold file:text-ink">${errAt('img')}</label></div>
       ${d.cat === 'salon' ? `<div><label class="check"><input type="checkbox" id="d-open" name="open" required ${d.open ? 'checked' : ''}>Dışarıdan yemek firması ve müzik ekibi kabul ediyorum</label>${errAt('open')}</div>` : ''}`;
   };
-  const alertBox = () => err && !['name', 'email', 'pass', 'title', 'city', 'district', 'max', 'price', 'open', 'img'].includes(err.field) && !CATS.some(c => A.FILTERS[c].some(g => g.k === err.field)) ? `<p role="alert" class="rounded-xl bg-danger-bg px-4 py-3 font-medium text-danger">${esc(err.message)}${err.field === 'role' ? ` <button type="button" class="font-semibold underline underline-offset-4" data-act="other">Diğer girişe geç</button>` : ''}</p>` : '';
+  const alertBox = (form = 'hesap') => err && (view() !== 'hesap' || err.form === form) && !['name', 'email', 'pass', 'fresh', 'gone', 'title', 'city', 'district', 'max', 'price', 'open', 'img'].includes(err.field) && !CATS.some(c => A.FILTERS[c].some(g => g.k === err.field)) ? `<p role="alert" class="rounded-xl bg-danger-bg px-4 py-3 font-medium text-danger">${esc(err.message)}${err.field === 'role' ? ` <button type="button" class="font-semibold underline underline-offset-4" data-act="other">Diğer girişe geç</button>` : ''}</p>` : '';
   const auth = () => {
     const [v, r] = route(), up = v === 'kayit', firm = r === 'isletme', d = D[v] ||= {}; if (firm && up) { d.cat ||= 'salon'; d.city ??= S.city; d.maxKm ??= 60; }
     $('v-' + v).innerHTML = `<div class="mx-auto grid max-w-[1120px] overflow-clip rounded-3xl bg-white shadow-md lg:grid-cols-[5fr_6fr]">
@@ -305,35 +336,46 @@
       <nav aria-label="Hesap türü" class="mt-6 grid grid-cols-2 gap-1 rounded-2xl bg-sand p-1">${[['musteri', 'Müşteri'], ['isletme', 'İşletme sahibi']].map(([k, t]) => `<a class="tab" href="#${v}/${k}" data-k="tab-${k}" ${k === r ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
       <form id="authf" data-draft="${v}" class="mt-6 grid gap-4">${alertBox()}
         ${up ? inp(d, 'name', firm ? 'Yetkili adı soyadı' : 'Adın soyadın', 'required maxlength="80" autocomplete="name"') : ''}${up && firm ? bizForm(d) : ''}
-        ${inp(d, 'email', 'E-posta', 'type="email" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"')}${passIn(d, up ? 'new-password' : 'current-password')}
+        ${inp(d, 'email', 'E-posta', 'type="email" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"')}${up ? passIn('pass', 'Parola' + soft(`en az ${A.acc.MIN} karakter`), 'new-password', `required minlength="${A.acc.MIN}"`) : passIn('pass', 'Parola', 'current-password')}
         <button class="btn mt-1 w-full">${up ? firm ? 'İşletmemi Kaydet' : 'Kayıt Ol' : 'Giriş Yap'}</button></form>
       <p class="mt-4">${up ? 'Hesabın var mı?' : 'Hesabın yok mu?'} <a class="btn-text" href="#${up ? 'giris' : 'kayit'}/${r}">${up ? 'Giriş yap' : 'Kayıt ol'}</a></p>
-      <div class="mt-4 border-t border-line pt-4"><button class="btn-line w-full" data-act="demo" data-v="${firm ? 'ornek:cinaralti-bahce' : 'ornek'}">Örnek ${firm ? 'işletmeyle' : 'müşteriyle'} dene</button><p class="mt-4 text-sm">Bu bir okul projesi. Hesabın yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez. Başka sitelerde kullandığın parolayı yazma.</p></div></div></div>`;
+      <div class="mt-4 border-t border-line pt-4"><button class="btn-line w-full" data-act="demo" data-v="${firm ? 'ornek:cinaralti-bahce' : 'ornek'}">Örnek ${firm ? 'işletmeyle' : 'müşteriyle'} dene</button><p class="mt-4 text-sm">Bu bir okul projesi. Hesabın yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez. Başka sitelerde kullandığın parolayı yazma.</p></div></div></div>`; fill();
   };
   const account = () => {
     const u = me(); if (!u) { $('v-hesap').innerHTML = `<h1 class="text-4xl lg:text-5xl">Hesabım</h1>${gate('Hesabını görmek için giriş yap', 'Hesabın yoksa bir dakikada açabilirsin.')}`; return; }
-    const firm = u.role === 'isletme', d = D.hesap ||= { name: u.name, email: u.email, ...(u.biz ? structuredClone(u.biz) : {}) };
+    const firm = u.role === 'isletme', d = D.hesap ||= { name: u.name, ...(u.biz ? structuredClone(u.biz) : {}) }, g = D.giz ||= { email: u.email };
     $('v-hesap').innerHTML = `<div class="mx-auto max-w-2xl"><h1 class="text-4xl lg:text-5xl">Hesabım</h1><p class="mt-3 text-lg">${esc(u.name)}, ${firm ? 'işletme sahibi' : 'müşteri'}</p>
       <div class="mt-6 flex flex-wrap gap-3">${firm ? '<a class="btn-line" href="#tedarikci">İşletme paneli</a>' : `<a class="btn-line" href="#planla">Planım</a><a class="btn-line" href="#teklifler">Tekliflerim${owned().length ? ` (${owned().length})` : ''}</a>`}<button class="btn-line" data-act="out">Çıkış Yap</button></div>
-      ${u.demo ? '<p class="panel mt-8 p-6">Bu bir örnek hesaptır, bilgileri değişmez. Kendi hesabını açmak için önce çıkış yap.</p>' : `<form id="accf" data-draft="hesap" class="panel mt-8 grid gap-4 p-6 sm:p-8"><h2 class="text-2xl">Bilgilerin</h2>${alertBox()}${inp(d, 'name', firm ? 'Yetkili adı soyadı' : 'Adın soyadın', 'required maxlength="80" autocomplete="name"')}${inp(d, 'email', 'E-posta', 'type="email" required maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false"')}${firm ? bizForm(d, true) : ''}<button class="btn justify-self-start">Kaydet</button></form>
-      <div class="mt-8">${sure ? `<div class="rounded-2xl bg-danger-bg p-5 text-danger"><p class="font-semibold">${firm ? 'Hesabın, ilanın ve sana gelen istekler' : 'Hesabın, planın ve tekliflerin'} silinecek. Bu geri alınamaz.</p><div class="mt-4 flex flex-wrap gap-3"><button class="btn-line border-danger text-danger" data-act="erase" data-v="1" data-k="er1">Evet, sil</button><button class="btn-line" data-act="erase" data-v="0" data-k="er0">Vazgeç</button></div></div>` : '<button class="btn-text text-danger" data-act="erase" data-v="?" data-k="er0">Hesabımı sil</button>'}</div>`}</div>`;
+      ${u.demo ? '<p class="panel mt-8 p-6">Bu bir örnek hesaptır, bilgileri değişmez. Kendi hesabını açmak için önce çıkış yap.</p>' : `<form id="accf" data-draft="hesap" class="panel mt-8 grid gap-4 p-6 sm:p-8"><h2 class="text-2xl">Bilgilerin</h2>${alertBox()}${inp(d, 'name', firm ? 'Yetkili adı soyadı' : 'Adın soyadın', 'required maxlength="80" autocomplete="name"')}${firm ? bizForm(d, true) : ''}<button class="btn justify-self-start">Kaydet</button></form>
+      <form id="gizf" data-draft="giz" class="panel mt-6 grid gap-4 p-6 sm:p-8"><h2 class="text-2xl">E-posta ve parola</h2>${alertBox('giz')}${inp(g, 'email', 'E-posta', 'type="email" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"')}${passIn('fresh', 'Yeni parola' + soft('değiştirmeyeceksen boş bırak'), 'new-password', `minlength="${A.acc.MIN}"`)}${passIn('pass', 'Şimdiki parolan', 'current-password')}<button class="btn justify-self-start">Güncelle</button></form>
+      <div class="mt-8">${sure ? `<form id="silf" data-draft="sil" class="rounded-2xl bg-danger-bg p-5 text-danger">${alertBox('sil')}<p class="font-semibold">${firm ? 'Hesabın, ilanın ve sana gelen istekler' : 'Hesabın, planın ve tekliflerin'} silinecek. Bu geri alınamaz.</p><div class="mt-4 max-w-sm">${passIn('gone', 'Onaylamak için parolanı yaz', 'current-password')}</div><div class="mt-4 flex flex-wrap gap-3"><button class="btn-line border-danger text-danger" data-k="er1">Hesabımı sil</button><button type="button" class="btn-line" data-act="erase" data-v="0" data-k="er0">Vazgeç</button></div></form>` : '<button class="btn-text text-danger" data-act="erase" data-v="1" data-k="er0">Hesabımı sil</button>'}</div>`}</div>`; fill();
   };
   const shrink = async file => { // yüklenen fotoğraf kart ölçüsüne kırpılır, küçültülür
-    const b = await createImageBitmap(file), k = Math.max(800 / b.width, 600 / b.height), c = Object.assign(document.createElement('canvas'), { width: 800, height: 600 });
-    c.getContext('2d').drawImage(b, (800 - b.width * k) / 2, (600 - b.height * k) / 2, b.width * k, b.height * k);
+    if (file.size > 3e7) throw new Error('büyük dosya'); const b = await createImageBitmap(file), k = Math.max(800 / b.width, 600 / b.height), c = Object.assign(document.createElement('canvas'), { width: 800, height: 600 });
+    c.getContext('2d').drawImage(b, (800 - b.width * k) / 2, (600 - b.height * k) / 2, b.width * k, b.height * k); b.close(); // yeniden çizilen resimde konum gibi gizli bilgiler kalmaz
     const w = c.toDataURL('image/webp', .78); return w.startsWith('data:image/webp') ? w : c.toDataURL('image/jpeg', .78);
   };
   const landing = id => { const u = acc(id); wipeForms(); const to = u.role === 'isletme' ? 'tedarikci' : ['karsilastir', 'teklifler'].includes(next) ? next : 'planla'; next = ''; toast(`Hoş geldin, ${u.name}`); if (location.hash.slice(1) === to) render(); else location.hash = to; };
   const sendAuth = async f => {
-    if (busy) return; sync(f); const [v, r] = route(), d = D[v], btn = f.querySelector('.btn'); busy = true; btn.disabled = true; err = null;
+    if (busy) return; sync(f); const k = f.dataset.draft, d = D[k], id = S.me, btn = f.querySelector('button:not([data-act])'); busy = true; btn.disabled = true; err = null;
     try {
-      if (v === 'hesap') { const { name, email, ...biz } = d; A.acc.update(S.me, { name, email, biz }); if (me().sup) { cards.delete(me().sup); purge(); } wipeForms(); toast('Bilgilerin kaydedildi'); }
-      else { const { name, email, pass, ...biz } = d, id = await A.acc[v === 'kayit' ? 'register' : 'login']({ role: r, name, email, pass, biz }); sign(id); busy = false; landing(id); return; }
-    } catch (e) { err = 'field' in e ? e : new Error('Beklenmeyen bir sorun oldu. Tekrar dene.'); if (!('field' in e)) { console.error(e); err.field = ''; } }
-    busy = false; render(); if (err) ($('d-' + err.field) || document.querySelector('[role=alert] button') || document.querySelector('#authf input'))?.focus();
+      if (k === 'giris' || k === 'kayit') { const { name, email, pass, ...biz } = d, u = await A.acc[k === 'kayit' ? 'register' : 'login']({ role: route()[1], name, email, pass, biz }); busy = false; pull(); sign(u); landing(u); return; }
+      if (k === 'hesap') { const { name, ...biz } = d, sup = firm(); A.acc.update(id, { name, biz }); if (sup) { cards.delete(sup); purge(); } wipeForms(); toast('Bilgilerin kaydedildi'); }
+      if (k === 'giz') { await A.acc.secure(id, d); toast(d.fresh ? 'Parolan değişti' : 'E-postan güncellendi'); delete D.giz; f.remove(); }
+      if (k === 'sil') {
+        const sup = firm(), gone = q => q.by === id; await A.acc.remove(id, d.gone); if (S.me === id) sign(''); delete S.plans[id]; if (sup) { delete S.ov[sup]; cards.delete(sup); }
+        for (const q of S.reqs.filter(gone)) for (const i of q.items) if (i.st === 'teyit' && A.byId(i.id)) free(i.id, q.date); S.reqs = S.reqs.filter(q => !gone(q)); // ayırdığı günler açılır
+        purge(); wipeForms(); busy = false; toast('Hesabın silindi'); if (view() === 'planla') render(); else location.hash = 'planla'; return;
+      }
+    } catch (e) {
+      if ('field' in e) err = e; else { console.error(e); err = Object.assign(new Error('Beklenmeyen bir sorun oldu. Tekrar dene.'), { field: '' }); }
+      err.form = k; if (k === 'sil' && err.field === 'pass') err.field = 'gone'; const live = document.querySelector(`[data-draft=${k}]`); if (!live) err = null; // beklerken sayfadan çıkılmış
+      else if (k !== 'kayit' && live.elements[err.field]?.type === 'password') live.elements[err.field].value = ''; // hatalı parola kutuda kalmaz
+    }
+    busy = false; render(); if (err) ($('d-' + err.field) || document.querySelector('[role=alert] button') || document.querySelector(`[data-draft=${k}] input`))?.focus();
   };
   const header = () => {
-    const u = me(), r = role(), n = S.reqs.flatMap(q => q.items.filter(i => i.id === u?.sup && i.st === 'bekliyor')).length;
+    const u = me(), r = role(), n = !firm() ? 0 : inbox(u).flatMap(q => q.items.filter(i => i.id === u.sup && i.st === 'bekliyor')).length;
     document.querySelectorAll('[data-for]').forEach(x => { x.hidden = !x.dataset.for.includes(r); }); $('nSup').textContent = r === 'isletme' && n || '';
     $('acct').innerHTML = u ? `<a href="#hesap" data-k="acct" class="flex min-h-11 items-center gap-2.5 rounded-full pr-1 font-semibold text-ink no-underline hover:bg-sand xl:pr-4" ${view() === 'hesap' ? 'aria-current="page"' : ''}><span class="grid size-10 place-items-center rounded-full bg-sage font-serif text-lg text-white" aria-hidden="true">${esc([...u.name][0].toLocaleUpperCase('tr'))}</span><span class="sr-only">Hesabım: </span><span class="max-w-32 truncate text-[15px] max-xl:sr-only">${esc(u.name)}</span></a>` : `<a href="#giris/musteri" data-k="acct" class="btn-line min-h-11 px-4 text-[15px] whitespace-nowrap" ${['giris', 'kayit'].includes(view()) ? 'aria-current="page"' : ''}>Giriş Yap</a>`;
   };
@@ -398,17 +440,17 @@
   const view = () => route()[0];
   const DRAW = { planla: () => { segs(); popup(); steps(); chips(); list(); }, karsilastir: compare, teklifler: reqs, tedarikci: supplier, 'seo-aeo': seo, giris: auth, kayit: auth, hesap: account };
   let heroOut = false;
-  const render = () => {
+  const render = quiet => {
     const a = document.activeElement, k = a?.dataset?.k, id = a?.id, v = view(), sc = $('chips').scrollLeft, sp = $('plan').scrollTop;
     for (const x of VIEWS) $('v-' + x).hidden = x !== v;
     document.querySelectorAll('#nav a').forEach(x => x.hash === '#' + v ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-    const draft = $('v-' + v).querySelector('[data-draft]'); if (draft) sync(draft);
+    $('v-' + v).querySelectorAll('[data-draft]').forEach(sync);
     DRAW[v](); plan(); dialog(); head(); header();
     $('bar').hidden = v !== 'planla'; $('mini').classList.toggle('xl:flex', heroOut && v === 'planla'); $('chips').scrollLeft = sc; $('plan').scrollTop = sp;
     $('veil').hidden = !pop && !sheet; $('veil').classList.toggle('md:hidden', !sheet);
     $('nCmp').textContent = CATS.reduce((n, c) => n + S.cand[c].length, 0) || ''; $('nReq').textContent = owned().reduce((n, r) => n + r.items.filter(i => i.st === 'bekliyor').length, 0) || '';
     if (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected) ((k && document.querySelector(`${dlg ? 'dialog ' : ''}[data-k="${CSS.escape(k)}"]`)) || (id ? $(id) : null))?.focus({ preventScroll: true });
-    just = null; save();
+    just = null; if (quiet !== true) save();
   };
   const focusPop = sel => { const el = $('pop').querySelector(sel) || $('pop').querySelector('button:not(:disabled)'); el?.focus({ preventScroll: true }); };
   const openPop = (kind, flow) => {
@@ -425,7 +467,7 @@
   };
   const setOv = (id, d, st) => { (S.ov[id] ||= {})[d] = st; };
   const setG = n => { S.guests = Math.max(20, Math.min(1500, n)); touched = true; };
-  let last; const wipe = m => { last = JSON.stringify({ city: S.city, district: S.district, cart: S.cart, cand: S.cand, maxPrice: S.maxPrice }); toast(m, ['Geri al', 'undo', '']); };
+  const wipe = m => { last = snap(); toast(m, ['Geri al', 'undo', '']); };
   const goList = () => { sheet = false; if (view() !== 'planla') location.hash = 'planla'; setTimeout(() => $('sonuclar').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 30); };
   const ACT = {
     pop: k => { if (pop?.kind === k) closePop(); else openPop(k); return 1; }, popx: () => { closePop(1); return 1; },
@@ -448,7 +490,7 @@
     go: h => { dlg = null; location.hash = h; },
     fav: id => { const l = S.cand[A.byId(id).cat], i = l.indexOf(id); if (i < 0) { l.push(id); just = id; toast('Favorilere eklendi', ['Karşılaştır', 'go', 'karsilastir']); } else l.splice(i, 1); },
     top3: c => { S.cand[c] = A.search({ ...query(c), sort: 'onerilen' }).list.slice(0, 3).map(r => r.v.id); if (!S.cand[c].length) toast('Bu tarihte uygun seçenek yok'); },
-    empty: () => { wipe('Plan temizlendi'); S.cart = {}; }, undo: () => { Object.assign(S, JSON.parse(last)); hush(); },
+    empty: () => { wipe('Plan temizlendi'); S.cart = {}; }, undo: () => { if (last) Object.assign(S, JSON.parse(last)); last = ''; hush(); },
     auto: () => {
       const q = query(), m = q.venue && A.autoMatch({ ...q, verified: false }, S.cart.salon.pkg);
       if (!m) return toast('Bu uzaklıkta müsait ikili yok. Filtrelerden uzaklığı artır.');
@@ -457,37 +499,43 @@
     },
     sheet: () => { sheet = !sheet; hush(); },
     month: n => { const o = pop || (dlg?.id ? dlg : null), x = mAdd(o ? o.month : S.month || S.date.slice(0, 7), +n); if (x < today.slice(0, 7)) return; if (o) o.month = x; else S.month = x; },
-    cycle: d => { const st = A.status(A.byId(S.sup), d, S.ov); setOv(S.sup, d, { free: 'hold', hold: 'booked', booked: 'free' }[st]); },
-    demo: id => { sign(id); landing(id); }, back: () => { const id = S.back; sign(id); location.hash = 'teklifler'; toast(`${me().name} hesabına döndün`); },
+    cycle: d => { const id = firm(); if (!id || d < today) return; const st = A.status(A.byId(id), d, S.ov); setOv(id, d, { free: 'hold', hold: 'booked', booked: 'free' }[st]); },
+    demo: id => { if (!acc(id)) return; sign(id); landing(id); }, back: () => { const id = S.back; if (!acc(id)) return; sign(id); location.hash = 'teklifler'; toast(`${me().name} hesabına döndün`); },
     out: to => { const u = me(); sign(''); wipeForms(); toast(u?.role === 'musteri' ? 'Çıkış yaptın. Planın hesabında kayıtlı.' : 'Çıkış yaptın'); if (location.hash.slice(1) !== (to || 'planla')) { location.hash = to || 'planla'; return 1; } },
-    peek: () => { const p = $('d-pass'), on = p.type === 'password', b = p.nextElementSibling; p.type = on ? 'text' : 'password'; b.textContent = on ? 'Gizle' : 'Göster'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Parolayı gizle' : 'Parolayı göster'); return 1; },
+    peek: (x, b) => { const p = b.previousElementSibling, on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? 'Gizle' : 'Göster'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Parolayı gizle' : 'Parolayı göster'); return 1; },
     other: () => { err = null; location.hash = `giris/${route()[1] === 'isletme' ? 'musteri' : 'isletme'}`; return 1; },
-    erase: x => {
-      if (x !== '1') { sure = x === '?'; return; }
-      const u = me(); sign(''); A.acc.remove(u.id); delete S.plans[u.id]; if (u.sup) { delete S.ov[u.sup]; cards.delete(u.sup); } S.reqs = S.reqs.filter(q => q.by !== u.id); purge(); wipeForms(); toast('Hesabın silindi'); location.hash = 'planla'; return 1;
-    },
-    seen: () => { const v = A.byId(S.sup); go(v.city, v.did); S.cat = v.cat; S.filters[v.cat] = {}; S.maxPrice = {}; S.verified = false; S.guests = Math.max(v.min, Math.min(v.max, S.guests)); goList(); },
-    resetcal: () => { delete S.ov[S.sup]; },
+    erase: x => { sure = x === '1'; err = null; delete D.sil; $('silf')?.remove(); render(); if (sure) $('d-gone').focus(); return 1; },
+    seen: () => { const v = A.byId(firm()); if (!v) return; go(v.city, v.did); S.cat = v.cat; S.filters[v.cat] = {}; S.maxPrice = {}; S.verified = false; S.guests = Math.max(v.min, Math.min(v.max, S.guests)); goList(); },
+    resetcal: () => { delete S.ov[firm()]; },
     gosup: id => { // sunumda karşı tarafı göstermek için: örnek işletmenin hesabına geçer, müşteriye tek düğmeyle dönülür
       if (A.acc.ownerOf(id)) { toast('Bu işletmenin kendi hesabı var. Yanıtlamak için o hesapla giriş yap.', ['Giriş yap', 'out', 'giris/isletme']); return; }
       const back = role() === 'musteri' ? S.me : S.back; sign('ornek:' + id); S.back = back; const r = S.reqs.find(x => x.items.some(i => i.id === id && i.st === 'bekliyor')); if (r) S.month = r.date.slice(0, 7); if (view() !== 'tedarikci') location.hash = 'tedarikci';
     },
-    yes: rid => { const r = S.reqs.find(x => x.id === rid); r.items.find(i => i.id === S.sup).st = 'teyit'; setOv(S.sup, r.date, 'hold'); S.month = r.date.slice(0, 7); toast('Teyit gönderildi, tarih 72 saat ayrıldı'); },
-    no: rid => { const r = S.reqs.find(x => x.id === rid); r.items.find(i => i.id === S.sup).st = 'red'; setOv(S.sup, r.date, 'booked'); S.month = r.date.slice(0, 7); toast('Dolu bildirildi'); },
-    accept: rid => { const r = S.reqs.find(x => x.id === rid); for (const i of r.items) { if (i.role === 'secim') { i.st = 'kabul'; setOv(i.id, r.date, 'booked'); } else { if (i.st === 'teyit') setOv(i.id, r.date, 'free'); if (i.st !== 'red') i.st = 'serbest'; } } if (r.date === S.date) S.cart = {}; toast('Tarih seçtiğin takvimlerde ayrıldı'); },
-    delreq: rid => { S.reqs = S.reqs.filter(r => r.id !== rid); },
+    yes: rid => answer(rid, (r, i, st) => { if (!A.transition(st, 'hold')) return toast(`Tarih şu an ${low(ST[st])}. Önce takvimden müsait yap.`); i.st = 'teyit'; i.t = Date.now(); setOv(i.id, r.date, 'hold'); toast('Teyit gönderildi, tarih 72 saat ayrıldı'); }),
+    no: rid => answer(rid, (r, i, st) => { i.st = 'red'; if (st === 'free') setOv(i.id, r.date, 'booked'); toast('Dolu bildirildi'); }), // gün başka bir çifte opsiyonluysa onun hakkı bozulmaz
+    accept: rid => {
+      const r = owned().find(x => x.id === rid), main = r?.items.filter(i => i.role === 'secim') || []; if (!main.length || main.some(i => i.st !== 'teyit')) return;
+      const shutOut = main.filter(i => A.status(A.byId(i.id), r.date, S.ov) === 'booked'); if (shutOut.length) { for (const i of shutOut) i.st = 'red'; return toast(`${shutOut.map(i => A.byId(i.id).name).join(', ')} bu tarihi sonradan kapattı. Yerine başka bir seçenek sor.`); }
+      for (const i of r.items) if (main.includes(i)) { i.st = 'kabul'; setOv(i.id, r.date, 'booked'); } else { if (i.st === 'teyit') free(i.id, r.date); if (i.st !== 'red') i.st = 'serbest'; }
+      for (const q of S.reqs) if (q !== r && q.date === r.date) for (const i of q.items) if (i.st === 'teyit' && main.some(x => x.id === i.id)) i.st = 'red'; // bir günü iki çift alamaz
+      if (r.date === S.date) S.cart = {}; toast('Tarih seçtiğin takvimlerde ayrıldı');
+    },
+    delreq: rid => { const r = owned().find(x => x.id === rid); if (!r) return; for (const i of r.items) if (i.st === 'teyit') free(i.id, r.date); S.reqs = S.reqs.filter(x => x !== r); toast('İstek silindi'); },
     copyld: () => copy(ldCopy), copymeta: () => copy(metaCopy),
   };
+  const answer = (rid, fn) => { const r = firm() && inbox(me()).find(x => x.id === rid), i = r?.items.find(x => x.id === firm() && x.st === 'bekliyor'); if (!i) return; S.month = r.date.slice(0, 7); fn(r, i, A.status(A.byId(i.id), r.date, S.ov)); };
   const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Kopyalandı'); } catch { toast('Kopyalanamadı, metni elle seç'); } };
 
   document.addEventListener('click', e => {
+    if (pull()) { if (!e.target.closest('a[href]')) e.preventDefault(); return render(); } stamp();
     if (e.target.id === 'veil') { sheet = false; pop = null; return render(); }
     if (e.target.closest('#burger')) { const o = $('nav').classList.toggle('open'); $('burger').setAttribute('aria-expanded', o); return; }
     const b = e.target.closest('[data-act]');
-    if (b) { if (!b.disabled && ACT[b.dataset.act](b.dataset.v) !== 1) render(); }
+    if (b) { if (!b.disabled && ACT[b.dataset.act](b.dataset.v, b) !== 1) render(); }
     else if (pop && !e.target.closest('#ask')) closePop();
   });
   document.addEventListener('keydown', e => {
+    stamp();
     if (e.key === 'Escape') { if (pop) closePop(1); else if (sheet) { sheet = false; render(); } return; }
     if (e.target.closest?.('#pop') && $('plist')) { // il ve ilçe listesinde ok tuşları, kutuda Enter ilk sonucu seçer
       const o = [...$('plist').querySelectorAll('.opt')], i = o.indexOf(e.target), box = e.target.id === 'pq';
@@ -499,7 +547,7 @@
     let d = b.dataset.v, el; for (let i = 0; i < 6 && !el; i++) { d = A.addDays(d, n); el = b.closest('#pop,#dlg,#sup')?.querySelector(`[data-k="k${d}"]:not(:disabled)`); } if (el) { e.preventDefault(); el.focus(); }
   });
   document.addEventListener('change', e => {
-    const t = e.target, d = t.dataset, fm = t.closest('[data-draft]');
+    const t = e.target, d = t.dataset, fm = t.closest('[data-draft]'); if (pull()) return render();
     if (fm) {
       if (t.id === 'd-photo' && t.files[0]) { const k = fm.dataset.draft; shrink(t.files[0]).then(x => { sync(fm); D[k].img = x; err = null; render(); }, () => { err = Object.assign(new Error('Bu dosya açılamadı. JPG, PNG veya WebP dene.'), { field: 'img' }); render(); }); }
       else if (t.name === 'city' || t.name === 'cat') render();
@@ -508,7 +556,7 @@
     if (d.f) { const f = S.filters[S.cat], l = f[d.f] || []; f[d.f] = t.checked ? [...l, t.value] : l.filter(x => x !== t.value); }
     else if (d.pkg) S.cart[d.pkg].pkg = +t.value;
     else if (t.id === 'f-ver') S.verified = t.checked; else if (t.id === 'f-hold') S.holds = t.checked; else if (t.id === 'sort') S.sort = t.value;
-    else if (t.id === 'seoSel') S.seo = t.value; else if (t.id === 'budget') S.budget = Math.max(0, +t.value) || 0;
+    else if (t.id === 'seoSel') S.seo = t.value; else if (t.id === 'budget') S.budget = Math.min(1e9, Math.max(0, Math.round(+t.value) || 0));
     else if (t.id === 'radius' || t.id === 'maxp') { /* input olayında işlendi */ } else return;
     render();
   });
@@ -522,12 +570,12 @@
     t.labels[0].textContent = t.id === 'radius' ? t.labels[0].textContent.replace(/\d+ km$/, n + ' km') : `${A.tl(n)}, ${unit({ cat: S.cat })}`; list(); document.querySelector('[data-k=fok]').textContent = `${A.search(query()).list.length} seçeneği göster`;
   });
   document.addEventListener('submit', e => {
-    e.preventDefault(); if (e.target.dataset.draft) { sendAuth(e.target); return; }
+    e.preventDefault(); if (pull()) return render(); if (e.target.dataset.draft) { sendAuth(e.target); return; }
     if (e.target.id === 'ask') { touched = true; pop = null; render(); goList(); return; }
-    const u = me(); if (u?.role !== 'musteri') return;
+    const u = me(); if (u?.role !== 'musteri' || !Object.keys(S.cart).length || warns().some(k => k.block) || !$('qk').checked) return;
     const mk = (v, pkg, role) => ({ id: v.id, pkg, role, sum: A.lineTotal(v, pkg, S.guests), st: 'bekliyor' });
     const items = [...CATS.filter(c => S.cart[c]).map(c => mk(A.byId(S.cart[c].id), S.cart[c].pkg, 'secim')), ...($('qx')?.checked ? extras().map(v => mk(v, 0, 'aday')) : [])];
-    S.reqs.unshift({ id: Date.now().toString(36), at: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), date: S.date, city: S.city, district: dName(), guests: S.guests, by: u.id, name: u.name, email: u.email, note: $('qt').value.trim(), items });
+    S.reqs.unshift({ id: Date.now().toString(36), at: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), date: S.date, city: S.city, district: dName(), guests: S.guests, by: u.id, name: u.name, email: u.email, note: $('qt').value.trim().slice(0, 500), items });
     S.form.t = ''; ok = false; toast(`${items.length} işletmeye istek iletildi`); location.hash = 'teklifler';
   });
   const credits = () => { if (location.hash === '#fotograflar') { $('fotograflar').open = true; $('fotograflar').scrollIntoView(); } }; addEventListener('hashchange', credits); credits();
@@ -536,12 +584,16 @@
     const h = location.hash.slice(1).split('/')[0]; if (h && !VIEWS.includes(h)) return;
     const v = view(), door = x => x === 'giris' || x === 'kayit'; if (door(v) && !door(prev)) next = prev; // girişten sonra gelinen yere dönülür
     if (v !== prev && door(v) && door(prev)) { const f = $('v-' + prev).querySelector('form'); if (f) { sync(f); (D[v] ||= {}).email = D[prev].email; } }
-    if (v !== prev && door(prev)) $('v-' + prev).innerHTML = ''; // iki formda aynı alan kimlikleri var, gizli kalan silinir
-    if (door(v) && me()) { location.replace('#hesap'); return; } if (v !== 'hesap') { delete D.hesap; $('v-hesap').innerHTML = ''; sure = false; } err = null; prev = v;
+    if (v !== prev && door(prev)) { $('v-' + prev).innerHTML = ''; for (const x of Object.values(D)) delete x.pass; } // iki formda aynı alan kimlikleri var, gizli kalan silinir; yazılıp bırakılan parola bellekte kalmaz
+    pull(); if (door(v) && me()) { location.replace('#hesap'); return; } if (v !== 'hesap') { for (const k of ['hesap', 'giz', 'sil']) delete D[k]; $('v-hesap').innerHTML = ''; sure = false; } err = null; prev = v;
     dlg = pop = null; sheet = false; if ($('toast').querySelector('button')) hush(); $('nav').classList.remove('open'); $('burger').setAttribute('aria-expanded', false); render(); scrollTo({ top: 0, behavior: 'instant' });
   });
-  if (['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap';
+  /* Başka sekmedeki değişiklik ve süresi dolan oturum, dokunulmadan da yansır. Bu çizim kayda yazmaz: iki sekme birbirini durmadan uyandırmasın. */
+  const wake = () => { const x = saved, a = pull(); if (a && ['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap'; else if (a || x !== saved) render(!a || !!S.me); };
+  addEventListener('storage', e => { if (!e.key || e.key.startsWith('ayrica')) wake(); }); addEventListener('pageshow', e => { if (e.persisted) wake(); }); setInterval(wake, 6e4);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (A.iso(new Date()) !== today && !document.querySelector('[data-draft]')) location.reload(); else wake(); }); // sekme ertesi güne kalmış olabilir
+  if (S.me) pull(); if (['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap';
   const io = new IntersectionObserver(([x]) => { heroOut = !x.isIntersecting; $('mini').classList.toggle('xl:flex', heroOut && view() === 'planla'); }, { rootMargin: '-80px 0px 0px' }); io.observe($('ask'));
 
-  render();
+  render(); if (lost) { [last] = lost; toast(lost[1], ['Geri al', 'undo', '']); }
 }

@@ -46,7 +46,7 @@ globalThis.AY = globalThis.AY || {};
     return 12742 * Math.asin(Math.sqrt(x));
   };
 
-  const price = (v, pkg = 0) => { const p = v.price * AY.PACKS[v.cat][pkg].f, step = v.cat === 'yemek' ? 10 : 1000; return Math.round(p / step) * step; };
+  const price = (v, pkg = 0) => { const f = AY.PACKS[v.cat][pkg].f, p = v.price * f, step = v.cat === 'yemek' ? 10 : p < 20000 ? 100 : 1000; return f === 1 ? v.price : Math.max(v.price, Math.round(p / step) * step); }; // ilk paket ilandaki fiyattır, yuvarlanmaz
   const lineTotal = (v, pkg, guests) => price(v, pkg) * (v.cat === 'yemek' ? guests : 1);
 
   /* Salon + (kişi başı yemek × misafir) + müzik */

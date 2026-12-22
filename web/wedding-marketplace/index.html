@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Yalnızca sitenin kendi betikleri çalışır, sayfa hiçbir adrese veri gönderemez. Yeni bir dış kaynak eklenirse buraya da yazılmalıdır. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planla | Ayrıca</title>
 <meta name="description" content="Tarih, şehir ve kişi sayısını gir. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştır, toplam bütçeyi gör, tek seferde teklif iste.">
 <!-- Örnek veriyle çalışan prototip arama sonuçlarına girmesin. "npm run build:live" bu satırı index,follow yapar. -->

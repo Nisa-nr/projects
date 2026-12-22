@@ -28,6 +28,7 @@ index = fill(index, 'faq', '\n' + faqHtml + '\n'); index = fill(index, 'prices',
 // JSON-LD içinde HTML yorumu geçersizdir; script gövdesi bütünüyle değiştirilir.
 index = index.replace(/(<script type="application\/ld\+json" id="ld">)[\s\S]*?(<\/script>)/, (_, a, b) => `${a}\n${A.ldText(A.homeLd())}\n${b}`);
 writeFileSync(join(ROOT, 'index.html'), index);
+const CSP = index.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0].replace("script-src 'self'", "script-src 'none'"); // statik sayfalarda betik yoktur
 
 /* docs/SEO-AEO.md içindeki JSON-LD örnekleri koddan üretilir, elle yazılmaz. */
 const DOC = join(ROOT, 'docs/SEO-AEO.md'), code = o => '\n```html\n<script type="application/ld+json">\n' + A.ldText({ '@context': 'https://schema.org', ...o }) + '\n</script>\n```\n';
@@ -54,6 +55,7 @@ const page = (m, ld, crumbs, body, ok = true) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${CSP}
 <title>${esc(m.title)}</title>
 <meta name="description" content="${esc(m.desc)}">
 ${robots(ok)}
