@@ -23,6 +23,7 @@ Built with plain HTML, JavaScript and Tailwind CSS 4. The compiled stylesheet is
 - **Accounts for couples and vendors:** separate sign-up and login. Couples plan as guests and need an account only to request quotes; a vendor who signs up appears in search right away. Accounts live in the browser only (salted PBKDF2 hashes, no server), so do not use a real password. One-click sample accounts are included.
 - **Vendor panel:** each vendor sees only their own colour-coded calendar and inbox. Confirming a request places a hold; accepting it books the date.
 - **Accessible by design:** colour pairs are tested against WCAG AA, everything works from the keyboard, and motion respects the system setting.
+- **Works across devices:** checked at 19 screen sizes from 280 to 2560 px, portrait and landscape, and in Chromium, Firefox and WebKit. Oldest supported versions: Safari/iOS 16.4, Chrome/Edge 111, Firefox 128.
 - **SEO and AEO:** static pages per province, date and vendor, JSON-LD, direct-answer FAQ, sitemap and robots.txt. An in-app view shows the output live.
 
 ## Documentation (Turkish)

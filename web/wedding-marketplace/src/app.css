@@ -77,6 +77,8 @@
   .free { @apply bg-free-bg text-free } .hold { @apply bg-hold-bg text-hold } .booked { @apply bg-full-bg text-full }
   .panel { @apply rounded-2xl bg-white shadow-sm }
   .field { @apply min-h-12 w-full rounded-xl border border-edge bg-white px-3.5 text-base text-ink placeholder:text-mute }
+  select.field, .pack { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2421' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right .8rem center / 1.25rem }
+  select.field { padding-right: 2.5rem; background-color: #fff } .pack { background-position-x: right } /* Safari kendi gri kutusunu çizmesin */
   .label { @apply grid gap-1.5 text-sm font-semibold text-ink }
   .check { @apply flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-ink }
   .check input { @apply size-5 flex-none accent-sage }
@@ -145,4 +147,15 @@
 }
 
 #nav.open { display: block }
+
+/* Yatay tutulan telefon: ekran alçak, sabit çubuklar içeriğe yer bırakmalı. Üst menü sayfayla kayar, bildirim alt çubuğun boşluğuna girer. */
+@media (max-height: 480px) and (max-width: 1023px) {
+  html { scroll-padding-top: 48px }
+  body > header { position: relative }
+  #stepbar { top: 0 }
+  .step { min-height: 44px } .step i { width: 28px; height: 28px; font-size: 16px } .step small { display: none }
+  #bar > div { padding-block: 4px }
+  #toast { inset: auto 8.5rem 4px 15rem; margin: 0; width: auto; max-width: none; padding-block: 2px; line-height: 1.25 }
+  #hero { min-height: 0; padding-top: 1.25rem; padding-bottom: 6rem } #hero h1 { max-width: none; font-size: 34px } #hero p { margin-top: .5rem } #ask { margin-top: 1rem }
+}
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important } }

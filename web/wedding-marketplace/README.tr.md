@@ -33,6 +33,12 @@ Kayıt olmadan denemek için giriş sayfasında **Örnek müşteriyle dene** ve 
 
 Hesaplar yalnızca kullanılan tarayıcıda durur; başka cihazdan girilemez, tarayıcı verisi silinince kaybolur. Parola düz metin saklanmaz (tuzlu PBKDF2 özeti), yine de gerçek bir parola kullanmayın. E-posta doğrulama ve parola sıfırlama sunucu ister, prototipte yoktur; tasarımı [şartnamede](docs/SARTNAME.md#11-hesaplar-ve-giriş).
 
+## Cihaz ve tarayıcı uyumu
+
+280 pikselden 2560 piksele kadar 19 ekran boyutunda denendi: telefon (dikey ve yatay), katlanır telefon, tablet, dizüstü, masaüstü. Bütün akış Chrome, Firefox ve WebKit (Safari'nin motoru) ile çalışır.
+
+En eski sürümler: Safari / iOS 16.4, Chrome / Edge 111, Firefox 128. Daha eskilerde görünüm bozulabilir; sınırı Tailwind CSS 4 belirler.
+
 ## Belgeler
 
 - [Teknik şartname](docs/SARTNAME.md): mimari, veri modeli, API, müsaitlik motoru, tedarikçi paneli

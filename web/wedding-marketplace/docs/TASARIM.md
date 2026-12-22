@@ -42,7 +42,9 @@ Altın düğmede beyaz yazı 2,9:1 verir ve WCAG AA sınırının (4,5:1) altın
 
 ## Erişilebilirlik
 
-- Dokunma alanları en az 44 piksel. Metin içi bağlantılar ve işletme adları bunun dışındadır.
+- Dokunma alanları en az 44 piksel. Metin içi bağlantılar ve işletme adları bunun dışındadır. Dar telefonda takvim günleri 48 piksel yüksek, 26-43 piksel geniştir: yedi sütun yan yana ancak böyle sığar.
+- Yatay tutulan telefonda üst menü sayfayla kayar, adımlar ve alt çubuk incelir; içerik ekranın çoğunu alır.
+- Form yazıları en az 16 pikseldir, iPhone odaklanınca sayfayı yakınlaştırmaz.
 - Bütün akış klavyeyle tamamlanır. Takvimde ve il, ilçe listesinde ok tuşları çalışır, arama kutusunda Enter ilk sonucu seçer, Esc açık pencereyi kapatır ve odağı geri verir.
 - Durum yalnızca renkle anlatılmaz: dolu günün üstü çizilidir, opsiyonlu gün kesik çerçevelidir.
 - Plan temizlenince veya il değişince bildirimde **Geri al** çıkar.
