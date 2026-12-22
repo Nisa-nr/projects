@@ -17,8 +17,8 @@ globalThis.AY = globalThis.AY || {};
       path: date ? datePath(cat, city, date) : cityPath(cat, city),
       h1: date ? `${C.loc} ${AY.trDate(date)} için müsait ${c.seo}` : `${C.name} ${c.seo}`,
       title: `${when}${C.name} ${titled(c.seo)}${date ? ': Müsait Olanlar' : ' ve Fiyatları'} | Ayrıca`,
-      desc: `${C.loc} ${date ? AY.trDate(date) + ' tarihinde müsait ' : ''}${rows.length} seçenek.${p.length ? ` ${cap(c.unit)} ${AY.tl(Math.min(...p))} ile ${AY.tl(Math.max(...p))} arası.` : ''} Fiyat ve yorumları karşılaştırın, tek seferde teklif isteyin.`,
-      image: '/img/og.png',
+      desc: `${C.loc} ${date ? AY.trDate(date) + ' tarihinde müsait ' : ''}${rows.length} seçenek.${p.length ? ` ${cap(c.unit)} ${AY.tl(Math.min(...p))} ile ${AY.tl(Math.max(...p))} arası.` : ''} Fiyat ve yorumları karşılaştır, tek seferde teklif iste.`,
+      image: '/img/og.jpg',
     };
   };
   const vendorMeta = v => {
@@ -82,9 +82,9 @@ globalThis.AY = globalThis.AY || {};
     faqLd(),
   );
   const homeMeta = () => ({
-    path: '/', h1: 'Düğün salonu, yemek ve müziği ayrı ayrı seçin', image: '/img/og.png',
-    title: 'Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planlayın | Ayrıca',
-    desc: 'Tarih, şehir ve kişi sayısı girin. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştırın, toplam bütçeyi görün, tek seferde teklif isteyin.',
+    path: '/', h1: 'Düğününü kendi zevkine göre kur', image: '/img/og.jpg',
+    title: 'Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planla | Ayrıca',
+    desc: 'Tarih, şehir ve kişi sayısını gir. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştır, toplam bütçeyi gör, tek seferde teklif iste.',
   });
 
   /* <script> içine gömülürken etiket kapanmasını engeller */

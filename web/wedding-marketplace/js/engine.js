@@ -14,7 +14,7 @@ globalThis.AY = globalThis.AY || {};
   const tl = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && iso(parse(s)) === s;
 
-  for (const v of AY.VENDORS) { v.id = slug(v.name); v.img = `img/${v.id}.svg`; }
+  for (const v of AY.VENDORS) { v.id = slug(v.name); v.img = `img/${v.id}.webp`; }
   const byId = id => AY.VENDORS.find(v => v.id === id);
 
   /* Örnek takvim: aynı tedarikçi ve tarih her zaman aynı durumu verir. */
@@ -83,7 +83,7 @@ globalThis.AY = globalThis.AY || {};
       const v = byId(cart[c].id);
       if (v.city !== city) res.push({ c, block: true, msg: `${v.name}, ${AY.CITIES[v.city].name} için kayıtlı.` });
       if (status(v, date, ov) === 'booked') res.push({ c, block: true, msg: `${v.name} bu tarihte dolu.` });
-      else if (status(v, date, ov) === 'hold' && !mine.includes(v.id)) res.push({ c, block: false, msg: `${v.name} bu tarihte opsiyonlu, yedek aday ekleyin.` });
+      else if (status(v, date, ov) === 'hold' && !mine.includes(v.id)) res.push({ c, block: false, msg: `${v.name} bu tarihte opsiyonlu. Yanına bir favori daha ekle.` });
       if (guests < v.min) res.push({ c, block: true, msg: `${v.name} en az ${v.min} kişi kabul ediyor.` });
       if (guests > v.max) res.push({ c, block: true, msg: `${v.name} en çok ${v.max} kişi kabul ediyor.` });
       if (venue && c !== 'salon' && v.city === venue.city && km(venue, v) > v.maxKm) res.push({ c, block: true, msg: `${v.name}, salona ${Math.round(km(venue, v))} km uzakta. Hizmet alanı ${v.maxKm} km.` });
@@ -101,8 +101,6 @@ globalThis.AY = globalThis.AY || {};
     return (fit.length ? fit.sort((a, b) => b.score - a.score || a.sum - b.sum) : pairs.sort((a, b) => a.sum - b.sum))[0] || null;
   };
 
-  /* Bir tarih için üç kategorideki uygun tedarikçi sayısı */
-  const dayCounts = (q, date) => Object.fromEntries(Object.keys(AY.CATS).map(cat => [cat, search({ ...q, cat, date, filters: {}, maxPrice: 0 }).list.length]));
 
   /* Takvim durum makinesi: opsiyonlu tarih yeniden opsiyonlanamaz, dolu tarih yalnızca serbest bırakılabilir. */
   const NEXT = { free: { hold: 'hold', book: 'booked' }, hold: { book: 'booked', release: 'free', expire: 'free' }, booked: { release: 'free' } };
@@ -111,5 +109,5 @@ globalThis.AY = globalThis.AY || {};
   /* Şehir ve kategoriye göre fiyat aralığı */
   const range = (city, cat) => { const p = AY.VENDORS.filter(v => v.city === city && v.cat === cat).map(v => v.price); return { min: Math.min(...p), max: Math.max(...p), n: p.length }; };
 
-  Object.assign(AY, { MONTHS, DAYS, slug, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, dayCounts, transition, range });
+  Object.assign(AY, { MONTHS, DAYS, slug, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, transition, range });
 }

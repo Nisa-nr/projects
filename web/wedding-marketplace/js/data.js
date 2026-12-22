@@ -9,9 +9,9 @@ AY.CITIES = {
 };
 
 AY.CATS = {
-  salon: { path: 'mekanlar', one: 'Salon', many: 'Düğün salonları', seo: 'düğün salonları', slug: 'dugun-salonlari', unit: 'kiralama' },
-  yemek: { path: 'yemek', one: 'Yemek', many: 'Yemek firmaları', seo: 'düğün yemeği ve catering firmaları', slug: 'catering-firmalari', unit: 'kişi başı' },
-  muzik: { path: 'muzik', one: 'Müzik', many: 'Müzik ekipleri', seo: 'düğün orkestrası ve DJ ekipleri', slug: 'muzik-ekipleri', unit: 'etkinlik' },
+  salon: { path: 'mekanlar', one: 'Salon', tab: 'Salonlar', many: 'Düğün salonları', seo: 'düğün salonları', slug: 'dugun-salonlari', unit: 'kiralama' },
+  yemek: { path: 'yemek', one: 'Yemek', tab: 'Yemek & Catering', many: 'Yemek firmaları', seo: 'düğün yemeği ve catering firmaları', slug: 'catering-firmalari', unit: 'kişi başı' },
+  muzik: { path: 'muzik', one: 'Müzik', tab: 'Müzik & Eğlence', many: 'Müzik ekipleri', seo: 'düğün orkestrası ve DJ ekipleri', slug: 'muzik-ekipleri', unit: 'etkinlik' },
 };
 
 /* f: "Başlayan fiyat" çarpanı */
@@ -127,14 +127,14 @@ AY.REVIEWS = {
 
 /* Doğrudan cevaplar: her yanıt 40-60 kelimedir (test/engine.test.mjs denetler). */
 AY.FAQ = [
-  ['Kendi düğünümü ayrı ayrı nasıl planlarım?', 'Önce düğün tarihini, şehri ve tahmini kişi sayısını belirleyin. O tarihte müsait salonu seçin, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekleyin. Üç kalemin toplamını tek sepette görün ve hepsine aynı anda teklif isteği gönderin. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödemeyin.'],
-  ['Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?', 'Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sorun.'],
-  ['Önce salonu mu, yemeği mi, müziği mi ayırtmalıyım?', 'Önce salonu ayırtın. Salon hem tarihi hem kapasiteyi hem de diğer ekiplerin gideceği konumu belirler. Aynı salon bir günde genellikle tek düğün alır, bu yüzden en hızlı o dolar. Yemek firmasını ve müzik ekibini salon teyidiyle aynı hafta içinde seçin. Kesin kişi sayısını yemek firmasına sözleşmede yazan tarihte bildirin.'],
-  ['Müsait ve opsiyonlu ne demek?', 'Müsait, tedarikçinin o tarihi takviminde boş gösterdiği ve kimseye söz vermediği anlamına gelir. Opsiyonlu ise tarihin başka bir çift için geçici olarak, en fazla 72 saat tutulduğunu gösterir. Opsiyon süresi dolarsa tarih yeniden müsait olur. Opsiyonlu tedarikçiye yine teklif isteği gönderebilirsiniz, ancak yanında mutlaka müsait bir yedek aday bulundurun.'],
-  ['Yemek firması ve müzik ekibi salona ne kadar yakın olmalı?', 'Pratik bir başlangıç sınırı 40 kilometredir. Sistem seçtiğiniz salonu merkez alır, belirlediğiniz yarıçaptaki ekipleri gösterir ve hizmet alanı salona yetmeyen firmaları eler. Mesafe arttıkça sıcak yemeğin taşınması, ses sisteminin kurulumu ve gece dönüşü zorlaşır. Şehir dışı salonlarda yol ücretini ve kurulum saatini teklife mutlaka yazdırın.'],
-  ['Her şey dahil paket mi, ayrı ayrı planlamak mı daha uygun?', 'Tek muhatap ve az karar istiyorsanız paket, menüyü, müziği ve bütçe dağılımını kendiniz belirlemek istiyorsanız ayrı planlama uygundur. Ayrı planlama her zaman daha ucuz değildir. Avantajı, her kalemin fiyatını görüp yalnızca önemsediğiniz bölüme harcamanızdır. Karar vermeden önce aynı kişi sayısı ve aynı saatler için iki toplamı yan yana koyun.'],
-  ['Kapora ve iptal koşullarında neye bakmalıyım?', 'Her tedarikçiyle ayrı sözleşme yaptığınız için üç iptal koşulunu birlikte okuyun. Salon iptal edilirse yemek ve müzik kaporasının ne olacağını yazılı sorun. Profillerde koşullar üç düzeyde gösterilir: esnek planda 60 gün öncesine kadar tam iade, orta planda 90 gün öncesine kadar yarım iade, sıkı planda yalnızca tarih değişikliği vardır.'],
-  ['Salon dışarıdan yemek firması kabul etmezse ne yapmalıyım?', 'Ayrı planlama yalnızca salon dış tedarikçiye izin veriyorsa mümkündür. Bu platforma, dışarıdan yemek firması ve müzik ekibi kabul ettiğini beyan eden salonlar alınır. Listede olmayan bir salonla görüşüyorsanız sözleşmeden önce üç şeyi sorun: dış catering ücreti var mı, mutfak kullanılabiliyor mu, müzik için saat ve desibel sınırı nedir?'],
+  ['Kendi düğünümü ayrı ayrı nasıl planlarım?', 'Önce düğün tarihini, şehri ve tahmini kişi sayısını belirle. O tarihte müsait salonu seç, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekle. Üç kalemin toplamını tek planda gör ve hepsine aynı anda teklif isteği gönder. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödeme.'],
+  ['Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?', 'Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sor.'],
+  ['Önce salonu mu, yemeği mi, müziği mi ayırtmalıyım?', 'Önce salonu ayırt. Salon hem tarihi hem kapasiteyi hem de diğer ekiplerin gideceği konumu belirler. Aynı salon bir günde genellikle tek düğün alır, bu yüzden en hızlı o dolar. Yemek firmasını ve müzik ekibini salon teyidiyle aynı hafta içinde seç. Kesin kişi sayısını yemek firmasına sözleşmede yazan tarihte bildir.'],
+  ['Müsait ve opsiyonlu ne demek?', 'Müsait, tedarikçinin o tarihi takviminde boş gösterdiği ve kimseye söz vermediği anlamına gelir. Opsiyonlu ise tarihin başka bir çift için geçici olarak, en fazla 72 saat tutulduğunu gösterir. Opsiyon süresi dolarsa tarih yeniden müsait olur. Opsiyonlu tedarikçiye yine teklif isteği gönderebilirsin, ancak yanında mutlaka müsait bir favorin daha bulunsun.'],
+  ['Yemek firması ve müzik ekibi salona ne kadar yakın olmalı?', 'Pratik bir başlangıç sınırı 40 kilometredir. Sistem seçtiğin salonu merkez alır, belirlediğin yarıçaptaki ekipleri gösterir ve hizmet alanı salona yetmeyen firmaları eler. Mesafe arttıkça sıcak yemeğin taşınması, ses sisteminin kurulumu ve gece dönüşü zorlaşır. Şehir dışı salonlarda yol ücretini ve kurulum saatini teklife mutlaka yazdır.'],
+  ['Her şey dahil paket mi, ayrı ayrı planlamak mı daha uygun?', 'Tek muhatap ve az karar istiyorsan paket, menüyü, müziği ve bütçe dağılımını kendin belirlemek istiyorsan ayrı planlama uygundur. Ayrı planlama her zaman daha ucuz değildir. Avantajı, her kalemin fiyatını görüp yalnızca önemsediğin bölüme harcamandır. Karar vermeden önce aynı kişi sayısı ve aynı saatler için iki toplamı yan yana koy.'],
+  ['Kapora ve iptal koşullarında neye bakmalıyım?', 'Her tedarikçiyle ayrı sözleşme yaptığın için üç iptal koşulunu birlikte oku. Salon iptal edilirse yemek ve müzik kaporasının ne olacağını yazılı sor. Profillerde koşullar üç düzeyde gösterilir: esnek planda 60 gün öncesine kadar tam iade, orta planda 90 gün öncesine kadar yarım iade, sıkı planda yalnızca tarih değişikliği vardır.'],
+  ['Salon dışarıdan yemek firması kabul etmezse ne yapmalıyım?', 'Ayrı planlama yalnızca salon dış tedarikçiye izin veriyorsa mümkündür. Bu platforma, dışarıdan yemek firması ve müzik ekibi kabul ettiğini beyan eden salonlar alınır. Listede olmayan bir salonla görüşüyorsan sözleşmeden önce üç şeyi sor: dış catering ücreti var mı, mutfak kullanılabiliyor mu, müzik için saat ve desibel sınırı nedir?'],
 ];
 
 /* Karşılaştırma tablosu: ayrı planlama ile paket */
@@ -142,9 +142,9 @@ AY.VERSUS = {
   head: ['Ölçüt', 'Ayrı ayrı planlama', 'Her şey dahil paket'],
   rows: [
     ['Fiyat görünürlüğü', 'Her kalem ayrı', 'Çoğunlukla tek toplam'],
-    ['Menü ve müzik seçimi', 'Dilediğiniz firma', 'Mekanın anlaşmalı firmaları'],
+    ['Menü ve müzik seçimi', 'Dilediğin firma', 'Mekanın anlaşmalı firmaları'],
     ['Sözleşme sayısı', 'Üç', 'Bir'],
-    ['Koordinasyon', 'Sizde, tek panelden', 'Mekanda'],
+    ['Koordinasyon', 'Sende, tek panelden', 'Mekanda'],
     ['Tek tedarikçi iptal ederse', 'Yalnızca o kalem değişir', 'Bütün plan etkilenir'],
     ['Kime uygun?', 'Seçimi kendi yapmak isteyen çift', 'Az karar vermek isteyen çift'],
   ],

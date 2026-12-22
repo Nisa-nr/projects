@@ -1,6 +1,7 @@
 /* 1) index.html içindeki işaretli bölümleri veriden doldurur.
    2) dist/ altına taranabilir statik sayfaları, sitemap.xml, robots.txt ve llms.txt dosyalarını üretir.
-   --live: noindex kaldırılır. Yalnızca gerçek tedarikçi verisiyle kullanın. */
+   --live: noindex kaldırılır. Yalnızca gerçek tedarikçi verisiyle kullan.
+   Buradaki sınıflar da Tailwind taramasına dahildir; yeni sınıf eklersen npm run css çalıştır. */
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,10 +14,10 @@ const today = A.iso(new Date()), n1 = x => x.toLocaleString('tr-TR', { minimumFr
 
 /* ---- index.html ---- */
 const fill = (html, name, body) => html.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(<!-- ${name}:end -->)`), (_, a, b) => a + body + b);
-const table = t => `<thead><tr>${t.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody>`;
-const faqHtml = A.FAQ.map(([q, a]) => `<article id="${A.slug(q)}"><h3>${q}</h3><p>${a}</p></article>`).join('\n');
+const table = t => `<thead><tr>${t.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((c, i) => i ? `<td data-l="${esc(t.head[i])}"><span>${c}</span></td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody>`;
+const faqHtml = A.FAQ.map(([q, a]) => `<article id="${A.slug(q)}"><h3 class="text-xl lg:text-[22px]">${q}</h3><p class="mt-3 leading-relaxed">${a}</p></article>`).join('\n');
 const rng = r => `${A.tl(r.min)} - ${A.tl(r.max)}`;
-const prices = CITIES.map(c => { const [s, y, m] = CATS.map(k => A.range(c, k)); return `<tr><th scope="row">${A.CITIES[c].name}</th><td>${rng(s)}</td><td>${rng(y)}</td><td>${rng(m)}</td><td>${A.tl(s.min + y.min * GUESTS + m.min)}</td></tr>`; }).join('\n');
+const prices = CITIES.map(c => { const [s, y, m] = CATS.map(k => A.range(c, k)), td = (l, x) => `<td data-l="${l}"><span>${x}</span></td>`; return `<tr><th scope="row">${A.CITIES[c].name}</th>${td('Salon kirası', rng(s))}${td('Yemek, kişi başı', rng(y))}${td('Müzik ekibi', rng(m))}${td('200 kişi, en düşük', `<b class="num">${A.tl(s.min + y.min * GUESTS + m.min)}</b>`)}</tr>`; }).join('\n');
 let index = readFileSync(join(ROOT, 'index.html'), 'utf8');
 index = fill(index, 'faq', '\n' + faqHtml + '\n'); index = fill(index, 'prices', '\n' + prices + '\n'); index = fill(index, 'versus', table(A.VERSUS));
 // JSON-LD içinde HTML yorumu geçersizdir; script gövdesi bütünüyle değiştirilir.
@@ -35,7 +36,7 @@ rmSync(DIST, { recursive: true, force: true }); mkdirSync(DIST);
 for (const f of ['js', 'img', 'styles.css']) cpSync(join(ROOT, f), join(DIST, f), { recursive: true });
 const pages = [];
 const robots = ok => `<meta name="robots" content="${LIVE && ok ? 'index,follow,max-image-preview:large' : 'noindex,follow'}">`;
-const cityLinks = up => CITIES.flatMap(c => CATS.map(k => `<a href="${up}${A.cityPath(k, c).slice(1)}">${A.CITIES[c].name} ${A.CATS[k].seo}</a>`)).join('\n');
+const cityLinks = up => CITIES.flatMap(c => CATS.map(k => `<a class="inline-flex min-h-11 items-center text-ivory underline decoration-ivory/40 underline-offset-4 hover:decoration-ivory" href="${up}${A.cityPath(k, c).slice(1)}">${A.CITIES[c].name} ${A.CATS[k].seo}</a>`)).join('\n');
 writeFileSync(join(DIST, 'index.html'), fill(index, 'links', '\n' + cityLinks('') + '\n').replace(/<meta name="robots"[^>]*>/, robots(true)));
 pages.push(['/', true]);
 
@@ -57,23 +58,23 @@ ${robots(ok)}
 <meta property="og:title" content="${esc(m.title)}">
 <meta property="og:description" content="${esc(m.desc)}">
 <meta property="og:url" content="${A.ORIGIN + m.path}">
-<meta property="og:image" content="${A.ORIGIN}/img/og.png">
+<meta property="og:image" content="${A.ORIGIN}/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gloock&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="${up}styles.css">
 <script type="application/ld+json">
 ${A.ldText(ld)}
 </script>
 </head>
 <body>
-<header class="top"><a class="brand" href="${up || './'}">Ayrıca</a><nav aria-label="Ana menü"><a href="${up}#planla">Planla</a><a href="${up}#sss">Sorular</a></nav></header>
-<main class="band">
-<nav aria-label="İçerik yolu" class="mut">${crumbs.map(([t, p]) => p ? `<a href="${rel(p) || './'}">${t}</a> / ` : `<span aria-current="page">${t}</span>`).join('')}</nav>
-<h1 style="margin:12px 0">${m.h1}</h1>
+<header class="border-b border-line"><div class="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]"><a class="inline-flex min-h-11 items-center font-serif text-[27px] leading-none font-medium text-ink no-underline" href="${up || './'}">Ayrıca</a><nav aria-label="Ana menü" class="flex gap-1"><a class="btn-text px-2 no-underline" href="${up}#planla">Planla</a><a class="btn-text px-2 no-underline" href="${up}#sss">Sorular</a></nav></div></header>
+<main class="wrap py-8 lg:py-12">
+<nav aria-label="İçerik yolu" class="text-sm">${crumbs.map(([t, p]) => p ? `<a class="text-sage underline underline-offset-4" href="${rel(p) || './'}">${t}</a> <span aria-hidden="true">/</span> ` : `<span aria-current="page">${t}</span>`).join('')}</nav>
+<h1 class="mt-5 max-w-[24ch] text-4xl lg:text-[52px]">${m.h1}</h1>
 ${body(rel)}
 </main>
-<footer class="foot"><p class="brand">Ayrıca</p><p>Üniversite projesi prototipi. İşletmeler, fiyatlar ve yorumlar örnek veridir. Son güncelleme: <time datetime="${today}">${A.trDate(today)}</time></p><nav aria-label="Şehir sayfaları">${cityLinks(up)}</nav></footer>
+<footer class="bg-sage-deep text-ivory"><div class="wrap grid gap-4 py-12"><p class="font-serif text-2xl text-white">Ayrıca</p><p>Üniversite projesi prototipi. İşletmeler, fiyatlar ve yorumlar örnek veridir. Son güncelleme: <time datetime="${today}">${A.trDate(today)}</time></p><nav aria-label="Şehir sayfaları" class="flex flex-wrap gap-x-6">${cityLinks(up)}</nav></div></footer>
 </body>
 </html>
 `);
@@ -81,8 +82,14 @@ ${body(rel)}
 };
 const unit = c => A.CATS[c].unit, feat = v => v.cat === 'salon' ? [...v.style, ...v.space] : v.cat === 'yemek' ? [...v.menu, ...v.diet] : [...v.kind, ...v.genre];
 const ST = { free: 'Müsait', hold: 'Opsiyonlu' };
-const rowsTable = (cat, rows, rel, dated) => `<div class="scroll" style="margin:24px 0"><table><thead><tr><th scope="col">İşletme</th>${dated ? '<th scope="col">Durum</th>' : ''}<th scope="col">İlçe</th><th scope="col">Başlangıç fiyatı (${unit(cat)})</th>${cat === 'muzik' ? '' : '<th scope="col">Kapasite</th>'}<th scope="col">Özellikler</th><th scope="col">Puan</th></tr></thead><tbody>
-${rows.map(({ v, st }) => `<tr><th scope="row"><a href="${rel(A.vendorPath(v))}">${v.name}</a></th>${dated ? `<td><span class="st ${st}">${ST[st]}</span></td>` : ''}<td>${v.district}</td><td>${A.tl(v.price)}</td>${cat === 'muzik' ? '' : `<td>${v.min}-${v.max} kişi</td>`}<td>${feat(v).join(', ')}</td><td>${n1(v.rating)} (${v.n})</td></tr>`).join('\n')}
+const h2 = t => `<h2 class="mt-14 text-[28px] lg:text-[34px]">${t}</h2>`, lead = 'class="mt-5 max-w-[68ch] text-lg leading-relaxed"';
+const linkList = l => `<ul class="mt-5 flex flex-wrap gap-2">${l.map(([h, t]) => `<li><a class="chip no-underline" href="${h}">${t}</a></li>`).join('')}</ul>`;
+const badge = st => `<span class="badge ${st}">${ST[st]}</span>`;
+const grid = (cat, rows, rel) => `<ul class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-6">
+${rows.map(({ v, st }, i) => `<li class="card"><span class="pic"><img src="${rel('/' + v.img)}" width="960" height="720" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${esc(`${v.name}, ${v.district} (temsili görsel)`)}"></span>${st ? `<span class="absolute top-3 left-3">${badge(st)}</span>` : ''}<div class="p-5"><h2 class="text-xl"><a class="text-ink no-underline after:absolute after:inset-0" href="${rel(A.vendorPath(v))}">${v.name}</a></h2><p class="mt-1">${v.district}${cat === 'muzik' ? '' : `, ${v.min}-${v.max} kişi`}</p><p class="mt-3"><b class="num text-lg">${A.tl(v.price)}</b> <span class="text-sm">${unit(cat)}</span></p></div></li>`).join('\n')}
+</ul>`;
+const rowsTable = (cat, rows, rel, dated) => `${h2('Fiyat tablosu')}<div class="tbox mt-5"><table><thead><tr><th scope="col">İşletme</th>${dated ? '<th scope="col">Durum</th>' : ''}<th scope="col">İlçe</th><th scope="col">Başlangıç fiyatı (${unit(cat)})</th>${cat === 'muzik' ? '' : '<th scope="col">Kapasite</th>'}<th scope="col">Özellikler</th><th scope="col">Puan</th></tr></thead><tbody>
+${rows.map(({ v, st }) => `<tr><th scope="row"><a class="text-sage underline underline-offset-4" href="${rel(A.vendorPath(v))}">${v.name}</a></th>${dated ? `<td>${badge(st)}</td>` : ''}<td>${v.district}</td><td class="num">${A.tl(v.price)}</td>${cat === 'muzik' ? '' : `<td class="num">${v.min}-${v.max} kişi</td>`}<td>${feat(v).join(', ')}</td><td class="num">${n1(v.rating)} (${v.n})</td></tr>`).join('\n')}
 </tbody></table></div>`;
 const app = (rel, p) => `${rel('/') || './'}?${new URLSearchParams(p).toString().replace(/&/g, '&amp;')}#planla`;
 
@@ -92,33 +99,33 @@ const dates = []; { let y = +today.slice(0, 4); if (today > `${y}-08-01`) y++; f
 for (const city of CITIES) for (const cat of CATS) {
   const C = A.CITIES[city], c = A.CATS[cat], all = A.VENDORS.filter(v => v.city === city && v.cat === cat).map(v => ({ v })), r = A.range(city, cat);
   const m = A.listMeta(cat, city, null, all);
-  page(m, A.listLd(cat, city, null, all), [['Ana sayfa', '/'], [m.h1]], rel => `<p class="lead">${C.name} listesinde ${all.length} seçenek var. Başlangıç fiyatları ${unit(cat)} ${rng(r)} arasında değişir. Kesin fiyat, tarih ve kişi sayısı girilince tedarikçinin teklifiyle belirlenir.</p>
-<p><a class="btn" href="${app(rel, { sehir: city, kategori: cat })}">Tarihimde müsait olanları göster</a></p>
+  page(m, A.listLd(cat, city, null, all), [['Ana sayfa', '/'], [m.h1]], rel => `<p ${lead}>${C.name} listesinde ${all.length} seçenek var. Başlangıç fiyatları ${unit(cat)} ${rng(r)} arasında değişir. Kesin fiyat, tarih ve kişi sayısı girilince tedarikçinin teklifiyle belirlenir.</p>
+<p class="mt-6"><a class="btn" href="${app(rel, { sehir: city, kategori: cat })}">Tarihimde müsait olanları göster</a></p>
+${grid(cat, all, rel)}
 ${rowsTable(cat, all, rel)}
-<h2>Sezon cumartesileri</h2><ul>${dates.map(d => `<li><a href="${rel(A.datePath(cat, city, d))}">${A.trDate(d)} müsait ${c.seo}</a></li>`).join('')}</ul>`);
+${h2('Sezon cumartesileri')}${linkList(dates.map(d => [rel(A.datePath(cat, city, d)), `${A.trDate(d)} müsait ${c.seo}`]))}`);
   for (const d of dates) {
     const rows = A.search({ cat, city, date: d, guests: GUESTS, radius: 120, sort: 'onerilen' }).list, free = rows.filter(x => x.st === 'free').length, dm = A.listMeta(cat, city, d, rows);
     // En az üç müsait seçenek yoksa sayfa dizine açılmaz, site haritasına girmez.
-    page(dm, A.listLd(cat, city, d, rows), [['Ana sayfa', '/'], [m.h1, m.path], [A.trDate(d)]], rel => `<p class="lead">${A.trDate(d, true)} günü ${C.loc} ${GUESTS} kişilik düğün için ${free} müsait, ${rows.length - free} opsiyonlu seçenek var.${rows.length ? ` Fiyatlar ${unit(cat)} ${A.tl(Math.min(...rows.map(x => x.v.price)))}'den başlar.` : ''} Opsiyonlu tarih başka bir çift için en çok 72 saat tutulur.</p>
-<p><a class="btn" href="${app(rel, { sehir: city, tarih: d, kisi: GUESTS, kategori: cat })}">Bu tarihle planlamaya başla</a></p>
-${rows.length ? rowsTable(cat, rows, rel, true) : ''}
-<h2>Aynı tarihte diğer kalemler</h2><ul>${CATS.filter(x => x !== cat).map(x => `<li><a href="${rel(A.datePath(x, city, d))}">${A.trDate(d)} müsait ${A.CATS[x].seo}</a></li>`).join('')}</ul>`, free >= 3);
+    page(dm, A.listLd(cat, city, d, rows), [['Ana sayfa', '/'], [m.h1, m.path], [A.trDate(d)]], rel => `<p ${lead}>${A.trDate(d, true)} günü ${C.loc} ${GUESTS} kişilik düğün için ${free} müsait, ${rows.length - free} opsiyonlu seçenek var.${rows.length ? ` Fiyatlar ${unit(cat)} ${A.tl(Math.min(...rows.map(x => x.v.price)))}'den başlar.` : ''} Opsiyonlu tarih başka bir çift için en çok 72 saat tutulur.</p>
+<p class="mt-6"><a class="btn" href="${app(rel, { sehir: city, tarih: d, kisi: GUESTS, kategori: cat })}">Bu tarihle planlamaya başla</a></p>
+${rows.length ? grid(cat, rows, rel) + rowsTable(cat, rows, rel, true) : ''}
+${h2('Aynı tarihte diğer kalemler')}${linkList(CATS.filter(x => x !== cat).map(x => [rel(A.datePath(x, city, d)), `${A.trDate(d)} müsait ${A.CATS[x].seo}`]))}`, free >= 3);
   }
   for (const { v } of all) {
     const vm = A.vendorMeta(v), k = A.CANCEL[v.cancel];
-    page(vm, A.vendorLd(v), [['Ana sayfa', '/'], [m.h1, m.path], [v.name]], rel => `<p class="lead">${v.desc}</p>
-<img src="${rel('/' + v.img)}" width="480" height="300" alt="${esc(`${v.name}, ${v.district} ${C.name} (çizim)`)}" style="border-radius:14px" fetchpriority="high">
-<div class="scroll" style="margin:24px 0"><table><tbody>
+    page(vm, A.vendorLd(v), [['Ana sayfa', '/'], [m.h1, m.path], [v.name]], rel => `<p ${lead}>${v.desc}</p>
+<div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]"><img class="aspect-4/3 w-full rounded-3xl object-cover shadow-md" src="${rel('/' + v.img)}" width="960" height="720" alt="${esc(`${v.name}, ${v.district} ${C.name} (temsili görsel)`)}" fetchpriority="high">
+<div><p class="text-sm">Başlangıç fiyatı, ${unit(cat)}</p><p class="num text-3xl font-semibold text-ink">${A.tl(v.price)}</p><p class="mt-5"><a class="btn" href="${app(rel, { sehir: city, sec: v.id })}">Pakete Ekle ve tarih seç</a></p><div class="tbox mt-7"><table><tbody>
 <tr><th scope="row">Konum</th><td>${v.district}, ${C.name}</td></tr>
 ${cat === 'muzik' ? '' : `<tr><th scope="row">Kapasite</th><td>${v.min}-${v.max} kişi</td></tr>`}
 <tr><th scope="row">Özellikler</th><td>${feat(v).join(', ')}</td></tr>
 ${v.maxKm ? `<tr><th scope="row">Hizmet alanı</th><td>${v.maxKm} km</td></tr>` : '<tr><th scope="row">Dış tedarikçi</th><td>Kabul eder</td></tr>'}
 <tr><th scope="row">Puan</th><td>${n1(v.rating)}/5, ${v.n} yorum</td></tr>
 <tr><th scope="row">Deneyim</th><td>${v.done} düğün, ortalama ${v.resp} saatte yanıt</td></tr>
-<tr><th scope="row">İptal koşulu</th><td>${k.name}. ${k.text}</td></tr></tbody></table></div>
-<h2>Paketler ve fiyatlar</h2><div class="scroll" style="margin:16px 0"><table>${table({ head: ['Paket', 'İçerik', `Fiyat (${unit(cat)})`], rows: A.PACKS[cat].map((p, i) => [p.name, p.inc, A.tl(A.price(v, i))]) })}</table></div>
-<h2>Çift yorumları</h2>${A.REVIEWS[cat].map(([w, s, t]) => `<p style="margin:10px 0"><b>${w}, ${s}/5.</b> ${t}</p>`).join('')}
-<p style="margin-top:20px"><a class="btn" href="${app(rel, { sehir: city, sec: v.id })}">Sepete ekle ve tarih seç</a></p>`);
+<tr><th scope="row">İptal koşulu</th><td>${k.name}. ${k.text}</td></tr></tbody></table></div></div></div>
+${h2('Paketler ve fiyatlar')}<div class="tbox mt-5"><table class="stack">${table({ head: ['Paket', 'İçerik', `Fiyat (${unit(cat)})`], rows: A.PACKS[cat].map((p, i) => [p.name, p.inc, A.tl(A.price(v, i))]) })}</table></div>
+${h2('Çift yorumları')}<div class="mt-5 grid gap-6 md:grid-cols-2">${A.REVIEWS[cat].map(([w, s, t]) => `<blockquote class="panel p-6"><p class="font-serif text-lg text-ink">${t}</p><footer class="mt-3 text-sm">${w}, ${s}/5. Örnek yorumdur.</footer></blockquote>`).join('')}</div>`);
   }
 }
 

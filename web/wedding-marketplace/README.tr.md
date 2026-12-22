@@ -1,28 +1,30 @@
 # Ayrıca: düğünü ayrı ayrı planlama platformu
 
-Tarih, şehir ve kişi sayısı girin; o gün müsait düğün salonlarını, yemek firmalarını ve müzik ekiplerini görün. Üçünü tek sepette toplayın, toplam bütçeyi izleyin, hepsinden bir kerede teklif isteyin.
+Tarih, şehir ve kişi sayısı girin; o gün müsait düğün salonlarını, yemek firmalarını ve müzik ekiplerini görün. Üçünü tek planda toplayın, toplam bütçeyi izleyin, hepsinden bir kerede teklif isteyin.
 
-HTML, CSS ve JavaScript ile yazıldı. Kurulacak paket yoktur.
+HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda durur, siteyi açmak için kurulum gerekmez.
 
 ## Çalıştırma
 
 - **Hızlı bakış:** `index.html` dosyasına çift tıklayın.
 - **SEO sayfalarıyla birlikte:** [Node.js](https://nodejs.org) 20 veya üstüyle `npm start`, sonra http://localhost:4173.
 - **Testler:** `npm test`
+- **Görünümü değiştirmek:** `src/app.css` dosyasını veya sayfadaki sınıfları düzenleyin, bir kez `npm install`, sonra `npm run css` çalıştırın.
 
 ## Beş dakikalık sunum akışı
 
-1. Tarihi değiştirin; yakın tarihler şeridindeki sayıları gösterin.
-2. Bir salon seçin, **Salona en uygun ikiliyi bul** düğmesine basın. Misafir sayısını değiştirip toplamı izleyin.
-3. Misafir sayısını 400 yapın; kapasite uyarısını ve kapanan teklif düğmesini gösterin.
-4. Bir iki aday ekleyip **Karşılaştır** bölümünü açın, teklif isteyin.
-5. **Tedarikçi paneli** bölümünde isteği teyit edin, **Tekliflerim** bölümünde kabul edin. Tarih aramadan düşer.
-6. **SEO görünümü** bölümünde o sayfanın başlığını ve JSON-LD çıktısını gösterin.
+1. Arama çubuğunda **Tarih** alanını açın; günlerin altındaki müsait salon sayılarını gösterin. Şehir ve kişi sayısını seçip **Müsaitleri Bul** düğmesine basın.
+2. Bir salonda **Pakete Ekle** düğmesine basın, sonra **Düğün Planım** içinde **Salona en uygun ikiliyi bul** ile yemeği ve müziği tamamlayın.
+3. Misafir sayısını artı düğmesiyle değiştirip toplamı izleyin. 400 yapınca kapasite uyarısı çıkar, onay düğmesi kapanır.
+4. Bir iki karta kalp verin, **Teklifleri Karşılaştır & Onayla** ile yan yana bakın ve teklif isteyin.
+5. **Tedarikçi** bölümünde isteği teyit edin, **Tekliflerim** bölümünde kabul edin. Tarih aramadan düşer.
+6. **SEO** bölümünde o sayfanın başlığını ve JSON-LD çıktısını gösterin.
 
 ## Belgeler
 
 - [Teknik şartname](docs/SARTNAME.md): mimari, veri modeli, API, müsaitlik motoru, tedarikçi paneli
 - [SEO ve AEO stratejisi](docs/SEO-AEO.md): adresler, meta, JSON-LD blokları, yanıt motorları
+- [Tasarım](docs/TASARIM.md): renkler, yazı tipleri, bileşenler, erişilebilirlik
 
 ## Dosyalar
 
@@ -32,10 +34,15 @@ HTML, CSS ve JavaScript ile yazıldı. Kurulacak paket yoktur.
 | `js/engine.js` | Müsaitlik, mesafe, bütçe, çakışma, eşleştirme |
 | `js/seo.js` | Meta etiketleri ve JSON-LD |
 | `js/app.js` | Arayüz |
+| `src/app.css` | Tasarım kaynağı; renk ve yazı tipi değerleri burada |
+| `styles.css` | Derlenmiş CSS, elle düzenlenmez |
 | `tools/build.mjs` | Statik sayfalar, `sitemap.xml`, `robots.txt`, `llms.txt` |
+| `tools/scenes.py` | Görsellerin 3B sahneleri (Blender) |
 
 SSS veya fiyat verisini değiştirdikten sonra `npm run build` çalıştırın; `index.html` ve belgelerdeki örnekler yenilenir.
 
 ## Not
+
+Görseller fotoğraf değildir; Python ile modellenip Blender ile üretilmiş 3B sahnelerdir. Gerçek fotoğraf kullanmak için `img/` içindeki aynı adlı dosyayı değiştirmek yeterlidir.
 
 Okul projesidir. İşletmeler, fiyatlar, puanlar ve yorumlar kurgudur; gerçek mesaj gönderilmez. Bu yüzden sayfalar `noindex` etiketi taşır.

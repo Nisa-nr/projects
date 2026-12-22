@@ -60,3 +60,14 @@ test('index.html içindeki SSS ve JSON-LD veriyle eşleşir', () => {
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), ld = JSON.parse(h.match(/id="ld">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(ld, A.homeLd()); for (const [q, a] of A.FAQ) assert.ok(h.includes(q) && h.includes(a));
 });
+
+/* ---- Tasarım: renk çiftleri WCAG AA sınırını geçmeli ---- */
+const css = readFileSync(new URL('../src/app.css', import.meta.url), 'utf8'), tok = Object.fromEntries([...css.matchAll(/--color-([\w-]+): (#[0-9a-f]{6})/g)].map(m => [m[1], m[2]]));
+const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(tok[a]), lum(tok[b])].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+test('metin ve zemin çiftleri en az 4,5:1', () => {
+  for (const [a, b] of [['ink', 'ivory'], ['ink', 'white'], ['ink', 'gold'], ['ink', 'gold-soft'], ['mute', 'ivory'], ['mute', 'white'], ['mute', 'sand'], ['mute', 'mist'], ['sage', 'white'], ['sage', 'ivory'], ['sage', 'mist'], ['white', 'sage'], ['ivory', 'sage'], ['ivory', 'sage-deep'], ['gold-soft', 'ink'], ['plum', 'white'], ['free', 'free-bg'], ['hold', 'hold-bg'], ['full', 'full-bg'], ['danger', 'danger-bg']])
+    assert.ok(ratio(a, b) >= 4.5, `${a}/${b}: ${ratio(a, b).toFixed(2)}`);
+});
+test('form kenarları en az 3:1', () => assert.ok(ratio('edge', 'white') >= 3 && ratio('edge', 'ivory') >= 3));
+test('her işletmenin görseli vardır', () => { for (const v of A.VENDORS) assert.ok(readFileSync(new URL('../' + v.img, import.meta.url)).length > 5000, v.img); });

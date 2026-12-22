@@ -73,7 +73,7 @@ Tasarım kararları:
   "@id": "https://www.ayrica.example/mekanlar/istanbul/erguvan-yali/#isletme",
   "name": "Erguvan Yalı",
   "url": "https://www.ayrica.example/mekanlar/istanbul/erguvan-yali/",
-  "image": "https://www.ayrica.example/img/erguvan-yali.svg",
+  "image": "https://www.ayrica.example/img/erguvan-yali.webp",
   "description": "Boğaz kıyısında rıhtımlı bir yalı. Tören rıhtımda, yemek deniz cepheli salonda yapılır.",
   "address": {
     "@type": "PostalAddress",
@@ -180,7 +180,7 @@ Tasarım kararları:
   "@id": "https://www.ayrica.example/yemek/istanbul/sini-sofra/#isletme",
   "name": "Sini Sofra",
   "url": "https://www.ayrica.example/yemek/istanbul/sini-sofra/",
-  "image": "https://www.ayrica.example/img/sini-sofra.svg",
+  "image": "https://www.ayrica.example/img/sini-sofra.webp",
   "description": "Helal sertifikalı mutfak. Keşkek ve kuzu tandır menülerin merkezindedir.",
   "address": {
     "@type": "PostalAddress",
@@ -333,7 +333,7 @@ Tasarım kararları:
   "@id": "https://www.ayrica.example/muzik/istanbul/plak-gecesi/#isletme",
   "name": "Plak Gecesi",
   "url": "https://www.ayrica.example/muzik/istanbul/plak-gecesi/",
-  "image": "https://www.ayrica.example/img/plak-gecesi.svg",
+  "image": "https://www.ayrica.example/img/plak-gecesi.webp",
   "description": "Plak ve dijital setle çalan DJ ikilisi. Türkçe pop ve funk ağırlıklıdır.",
   "address": {
     "@type": "PostalAddress",
@@ -428,7 +428,7 @@ Tasarım kararları:
       "name": "Kendi düğünümü ayrı ayrı nasıl planlarım?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Önce düğün tarihini, şehri ve tahmini kişi sayısını belirleyin. O tarihte müsait salonu seçin, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekleyin. Üç kalemin toplamını tek sepette görün ve hepsine aynı anda teklif isteği gönderin. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödemeyin."
+        "text": "Önce düğün tarihini, şehri ve tahmini kişi sayısını belirle. O tarihte müsait salonu seç, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekle. Üç kalemin toplamını tek planda gör ve hepsine aynı anda teklif isteği gönder. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödeme."
       }
     },
     {
@@ -436,7 +436,7 @@ Tasarım kararları:
       "name": "Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sorun."
+        "text": "Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sor."
       }
     }
   ]
@@ -452,13 +452,13 @@ Liste sayfalarında bunlara `CollectionPage`, `ItemList` ve `BreadcrumbList`; an
 | Önlem | Etkilediği ölçüt |
 |---|---|
 | Çerçevesiz JavaScript, üçüncü taraf betik yok | INP |
-| Ana görsel `preload` + `fetchpriority="high"`, SVG | LCP |
+| Ana görsel `preload` + `fetchpriority="high"`, WebP, telefona ayrı kırpım | LCP |
 | Liste görselleri `loading="lazy"`, `decoding="async"` | LCP |
 | Her görselde `width` ve `height` | CLS |
 | Yazı tipi `display=swap` | LCP |
 | Filtre istemcide, sunucuya gitmeden | INP |
 
-Gerçek fotoğrafa geçince: AVIF/WebP, `srcset`, en çok 150 KB kart görseli. `alt` kalıbı: işletme adı, ilçe, şehir, ne görüldüğü.
+Gerçek fotoğrafa geçince: AVIF/WebP, `srcset`, en çok 100 KB kart görseli. `alt` kalıbı: işletme adı, ilçe, şehir, ne görüldüğü.
 
 ## 7. AEO: yanıt motorları
 

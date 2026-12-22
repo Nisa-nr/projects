@@ -34,7 +34,7 @@ Farkımız sıralamada: bu sistemde **tarih ilk filtredir**, arama sonucu değil
 | Çift | Tarihim esnek | Seçili günün üç gün öncesi ve sonrası için kategori başına uygun sayı görünür |
 | Çift | Toplamı bilmek istiyorum | Kişi sayısı veya paket değişince toplam hemen güncellenir |
 | Çift | Uyumsuz seçim yapmayayım | Kapasite, hizmet alanı veya doluluk çakışması varsa teklif düğmesi kapanır ve neden yazılır |
-| Çift | Tek seferde sormak istiyorum | Tek form, seçilen üçlüye ve istenirse yedek adaylara gider |
+| Çift | Tek seferde sormak istiyorum | Tek form, seçilen üçlüye ve istenirse favorilere gider |
 | Tedarikçi | Takvimimi yönetmek istiyorum | Bir güne dokununca durum değişir ve aramaya yansır |
 | Tedarikçi | İstekleri yanıtlamak istiyorum | Teyit tarihi opsiyonlar; dolu yanıtı tarihi kapatır |
 | Yönetici | Sahte işletme istemiyorum | Belgesi onaylanmayan işletme doğrulama rozeti alamaz |
@@ -88,10 +88,10 @@ stateDiagram-v2
 | Durum | Aramada | Teklif istenebilir mi | Takvim rengi |
 |---|---|---|---|
 | Müsait | Görünür, önde | Evet | Yeşil |
-| Opsiyonlu | Görünür, arkada; gizlenebilir | Evet, yedek aday önerilir | Sarı |
-| Dolu | Görünmez | Hayır | Gri |
+| Opsiyonlu | Görünür, arkada; gizlenebilir | Evet, yanına bir favori önerilir | Sarı, kesik çerçeve |
+| Dolu | Görünmez | Hayır | Gri, üstü çizili |
 
-Renk tek başına kullanılmaz; her günde durum adı da yazar.
+Renk tek başına kullanılmaz: biçim de değişir, geniş ekranda her günde durum adı yazar, ekran okuyucu durumu okur.
 
 ### Arama sırası
 
@@ -198,7 +198,7 @@ erDiagram
 | Karşılaştırma, teklifler | Kişiye özel | Hayır |
 | `/panel/` | Tedarikçi paneli | Hayır |
 
-Ana ekran sırası: arama formu, yakın tarihler, üç kategori, filtre + liste + sepet. Sepet masaüstünde sağda, telefonda altta sabittir.
+Ana ekran sırası: arama çubuğu (tarih, şehir, kişi), üç numaralı adım, filtre + liste + Düğün Planım. Plan masaüstünde sağda, telefonda altta sabittir. Renk, yazı tipi ve bileşen kararları [TASARIM.md](TASARIM.md) belgesindedir.
 
 ## 10. Tedarikçi paneli
 
