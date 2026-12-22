@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Yalnızca sitenin kendi betikleri çalışır, sayfa hiçbir adrese veri gönderemez. Yeni bir dış kaynak eklenirse buraya da yazılmalıdır. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planla | Ayrıca</title>
+<meta name="description" content="Tarih, şehir ve kişi sayısını gir. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştır, toplam bütçeyi gör, tek seferde teklif iste.">
+<!-- Örnek veriyle çalışan prototip arama sonuçlarına girmesin. "npm run build:live" bu satırı index,follow yapar. -->
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#faf8f5">
+<link rel="canonical" href="https://www.ayrica.example/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Ayrıca">
+<meta property="og:title" content="Düğün Salonu, Yemek ve Müziği Ayrı Ayrı Planla | Ayrıca">
+<meta property="og:description" content="Tarih, şehir ve kişi sayısını gir. O gün müsait düğün salonu, catering ve müzik ekiplerini karşılaştır, toplam bütçeyi gör, tek seferde teklif iste.">
+<meta property="og:url" content="https://www.ayrica.example/">
+<meta property="og:image" content="https://www.ayrica.example/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="img/hero.webp" media="(min-width: 768px)">
+<link rel="preload" as="image" href="img/hero-m.webp" media="(max-width: 767px)">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json" id="ld">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.ayrica.example/#kurum",
+      "name": "Ayrıca",
+      "url": "https://www.ayrica.example/",
+      "description": "Düğün salonu, yemek ve müziği ayrı ayrı planlama platformu."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.ayrica.example/#site",
+      "url": "https://www.ayrica.example/",
+      "name": "Ayrıca",
+      "inLanguage": "tr-TR",
+      "publisher": {
+        "@id": "https://www.ayrica.example/#kurum"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.ayrica.example/#sss",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Kendi düğünümü ayrı ayrı nasıl planlarım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Önce düğün tarihini, şehri ve tahmini kişi sayısını belirle. O tarihte müsait salonu seç, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekle. Üç kalemin toplamını tek planda gör ve hepsine aynı anda teklif isteği gönder. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödeme."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sor."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Önce salonu mu, yemeği mi, müziği mi ayırtmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Önce salonu ayırt. Salon hem tarihi hem kapasiteyi hem de diğer ekiplerin gideceği konumu belirler. Aynı salon bir günde genellikle tek düğün alır, bu yüzden en hızlı o dolar. Yemek firmasını ve müzik ekibini salon teyidiyle aynı hafta içinde seç. Kesin kişi sayısını yemek firmasına sözleşmede yazan tarihte bildir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Müsait ve opsiyonlu ne demek?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Müsait, tedarikçinin o tarihi takviminde boş gösterdiği ve kimseye söz vermediği anlamına gelir. Opsiyonlu ise tarihin başka bir çift için geçici olarak, en fazla 72 saat tutulduğunu gösterir. Opsiyon süresi dolarsa tarih yeniden müsait olur. Opsiyonlu tedarikçiye yine teklif isteği gönderebilirsin, ancak yanında mutlaka müsait bir favorin daha bulunsun."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Yemek firması ve müzik ekibi salona ne kadar yakın olmalı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pratik bir başlangıç sınırı 40 kilometredir. Sistem seçtiğin salonu merkez alır, belirlediğin yarıçaptaki ekipleri gösterir ve hizmet alanı salona yetmeyen firmaları eler. Mesafe arttıkça sıcak yemeğin taşınması, ses sisteminin kurulumu ve gece dönüşü zorlaşır. Şehir dışı salonlarda yol ücretini ve kurulum saatini teklife mutlaka yazdır."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Her şey dahil paket mi, ayrı ayrı planlamak mı daha uygun?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tek muhatap ve az karar istiyorsan paket, menüyü, müziği ve bütçe dağılımını kendin belirlemek istiyorsan ayrı planlama uygundur. Ayrı planlama her zaman daha ucuz değildir. Avantajı, her kalemin fiyatını görüp yalnızca önemsediğin bölüme harcamandır. Karar vermeden önce aynı kişi sayısı ve aynı saatler için iki toplamı yan yana koy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kapora ve iptal koşullarında neye bakmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Her tedarikçiyle ayrı sözleşme yaptığın için üç iptal koşulunu birlikte oku. Salon iptal edilirse yemek ve müzik kaporasının ne olacağını yazılı sor. Profillerde koşullar üç düzeyde gösterilir: esnek planda 60 gün öncesine kadar tam iade, orta planda 90 gün öncesine kadar yarım iade, sıkı planda yalnızca tarih değişikliği vardır."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Salon dışarıdan yemek firması kabul etmezse ne yapmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ayrı planlama yalnızca salon dış tedarikçiye izin veriyorsa mümkündür. Bu platforma, dışarıdan yemek firması ve müzik ekibi kabul ettiğini beyan eden salonlar alınır. Listede olmayan bir salonla görüşüyorsan sözleşmeden önce üç şeyi sor: dış catering ücreti var mı, mutfak kullanılabiliyor mu, müzik için saat ve desibel sınırı nedir?"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<svg class="hidden" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3.200l2.7 5.6 6.1.8-4.5 4.3 1.1 6.100L12 17l-5.4 3 1.1-6.100L3.2 9.600l6.1-.8z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.500L20 20"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.500L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.500L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.500l7 2.700v5.300c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6.200z"/><path d="M9 12l2.2 2.200L15.2 10"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-salon" viewBox="0 0 24 24"><path d="M4 20V11a8 8 0 0 1 16 0v9M9 20v-7a3 3 0 0 1 6 0v7M2.5 20h19"/></symbol>
+  <symbol id="i-yemek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M4 4v5M4 9v11M20 4c-2 2-2 6 0 7M20 4v16"/></symbol>
+  <symbol id="i-muzik" viewBox="0 0 24 24"><path d="M9 17V5.500l10-2V15"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></symbol>
+</svg>
+<a class="absolute -left-[999px] z-50 rounded-xl bg-white p-4 text-ink focus:top-3 focus:left-3" href="#sonuclar">Sonuçlara geç</a>
+
+<header class="sticky top-0 z-40 border-b border-line/70 bg-ivory/95 backdrop-blur-md">
+  <div class="wrap flex h-16 items-center gap-4 lg:h-[72px]">
+    <a class="inline-flex min-h-11 items-center font-serif text-[27px] leading-none font-medium text-ink no-underline" href="#planla">Ayrıca</a>
+    <button id="mini" data-act="top" class="mx-auto hidden min-h-12 items-center gap-3 rounded-full border border-line bg-white pr-1.5 pl-5 text-[15px] font-semibold text-ink shadow-sm transition hover:shadow-md"></button>
+    <button class="round order-last lg:hidden" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <nav id="nav" aria-label="Ana menü" class="absolute inset-x-0 top-full hidden border-b border-line bg-ivory px-4 pb-4 shadow-md lg:static lg:ml-auto lg:flex lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+      <a href="#planla">Planla</a>
+      <a href="#karsilastir" data-for="misafir musteri">Karşılaştır <b id="nCmp"></b></a>
+      <a href="#teklifler" data-for="misafir musteri">Tekliflerim <b id="nReq"></b></a>
+      <a href="#tedarikci" data-for="misafir">İşletmeler</a>
+      <a href="#tedarikci" data-for="isletme" hidden>Panelim <b id="nSup"></b></a>
+      <a href="#seo-aeo">SEO</a>
+    </nav>
+    <div id="acct" class="ml-auto lg:ml-1"></div>
+  </div>
+</header>
+
+<main>
+<div class="view" id="v-planla">
+  <section id="hero" class="relative isolate z-[35] flex min-h-[640px] flex-col items-center bg-sand px-4 pt-12 pb-56 text-center md:min-h-[600px] md:pt-16 md:pb-52 lg:min-h-[max(600px,min(720px,calc(100svh-240px)))]">
+    <picture>
+      <source media="(max-width: 767px)" srcset="img/hero-m.webp" width="840" height="1500">
+      <img src="img/hero.webp" width="2200" height="1010" fetchpriority="high" alt="Pencere kenarında beyaz örtülü, pembe çiçekli ve kadehli düğün sofrası" class="absolute inset-0 -z-10 size-full object-cover object-bottom">
+    </picture>
+    <div class="absolute inset-x-0 top-0 -z-10 h-3/5 bg-linear-to-b from-ivory via-ivory/60 to-ivory/0"></div>
+    <h1 class="max-w-[17ch] text-[40px] leading-[1.08] sm:text-5xl lg:text-[64px]">Düğününü kendi zevkine göre kur</h1>
+    <p class="mt-5 max-w-[46ch] text-lg text-ink">Salonu, yemeği ve müziği ayrı ayrı seç. Sana yalnızca tarihinde müsait olanları gösterelim.</p>
+    <form id="ask" role="search" aria-label="Müsaitlik araması" class="relative z-20 mt-9 w-full max-w-[1060px]">
+      <div id="segs" class="flex flex-col gap-1 rounded-3xl bg-white p-2 shadow-lg md:flex-row md:items-center md:gap-0 md:max-lg:flex-wrap lg:rounded-full"></div>
+      <div id="pop" class="pop" role="dialog" hidden></div>
+    </form>
+  </section>
+  <div id="veil" class="fixed inset-0 z-40 bg-ink/40 md:hidden" hidden></div>
+
+  <section id="sonuclar" aria-labelledby="listH" class="pb-16">
+    <div id="stepbar" class="sticky top-16 z-30 border-b border-line bg-ivory/95 backdrop-blur-md lg:top-[72px]">
+      <nav id="tabs" aria-label="Planlama adımları" class="wrap flex gap-2 sm:gap-4"></nav>
+    </div>
+    <div class="wrap grid gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
+      <div class="min-w-0">
+        <h2 id="listH" class="text-[27px] sm:text-[32px]"></h2>
+        <p id="listInfo" aria-live="polite" class="mt-2"></p>
+        <div id="chips" class="noscroll -mx-4 mt-5 mb-6 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"></div>
+        <div id="list" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-6"></div>
+        <div id="moreBox" class="mt-8 text-center empty:hidden"></div>
+        <p class="mt-6 text-sm">İşletmeler, fiyatlar, puanlar ve yorumlar örnek veridir. Fotoğraflar temsilidir, <a class="text-sage underline underline-offset-4" href="#fotograflar">künyeleri</a> sayfanın sonundadır.</p>
+      </div>
+      <aside id="plan" aria-label="Düğün Planım"></aside>
+    </div>
+  </section>
+
+  <section class="bg-sage text-ivory" id="rehber">
+    <div class="wrap grid gap-10 py-16 lg:grid-cols-[1fr_1.45fr] lg:items-center lg:gap-16 lg:py-24">
+      <div>
+        <h2 class="text-[34px] text-white lg:text-[44px]">Üç kalem, tek toplam</h2>
+        <p class="mt-5 max-w-[46ch] text-[17px] leading-relaxed">Tahmini toplam, salon kirası + (kişi başı yemek × misafir sayısı) + müzik ücretidir. Yandaki aralıklar listedeki örnek tedarikçilerin başlangıç fiyatlarından hesaplanır.</p>
+      </div>
+      <div class="tbox"><table class="stack">
+        <caption class="sr-only">Şehre göre başlangıç fiyat aralıkları</caption>
+        <thead><tr><th scope="col">Şehir</th><th scope="col">Salon kirası</th><th scope="col">Yemek, kişi başı</th><th scope="col">Müzik ekibi</th><th scope="col">200 kişi, en düşük</th></tr></thead>
+        <tbody>
+<!-- prices:start -->
+<tr><th scope="row">İstanbul</th><td data-l="Salon kirası"><span>115.000 TL - 620.000 TL</span></td><td data-l="Yemek, kişi başı"><span>800 TL - 2.450 TL</span></td><td data-l="Müzik ekibi"><span>30.000 TL - 200.000 TL</span></td><td data-l="200 kişi, en düşük"><span><b class="num">305.000 TL</b></span></td></tr>
+<tr><th scope="row">Ankara</th><td data-l="Salon kirası"><span>100.000 TL - 415.000 TL</span></td><td data-l="Yemek, kişi başı"><span>740 TL - 1.710 TL</span></td><td data-l="Müzik ekibi"><span>25.000 TL - 160.000 TL</span></td><td data-l="200 kişi, en düşük"><span><b class="num">273.000 TL</b></span></td></tr>
+<tr><th scope="row">İzmir</th><td data-l="Salon kirası"><span>95.000 TL - 420.000 TL</span></td><td data-l="Yemek, kişi başı"><span>730 TL - 1.690 TL</span></td><td data-l="Müzik ekibi"><span>26.000 TL - 162.000 TL</span></td><td data-l="200 kişi, en düşük"><span><b class="num">267.000 TL</b></span></td></tr>
+<tr><th scope="row">Bursa</th><td data-l="Salon kirası"><span>95.000 TL - 370.000 TL</span></td><td data-l="Yemek, kişi başı"><span>740 TL - 1.630 TL</span></td><td data-l="Müzik ekibi"><span>24.000 TL - 154.000 TL</span></td><td data-l="200 kişi, en düşük"><span><b class="num">267.000 TL</b></span></td></tr>
+<tr><th scope="row">Antalya</th><td data-l="Salon kirası"><span>90.000 TL - 380.000 TL</span></td><td data-l="Yemek, kişi başı"><span>800 TL - 1.770 TL</span></td><td data-l="Müzik ekibi"><span>27.000 TL - 171.000 TL</span></td><td data-l="200 kişi, en düşük"><span><b class="num">277.000 TL</b></span></td></tr>
+<tr><th scope="row">Konya</th><td data-l="Salon kirası"><span>80.000 TL - 325.000 TL</span></td><td data-l="Yemek, kişi başı"><span>680 TL - 1.550 TL</span></td><td data-l="Müzik ekibi"><span>21.000 TL - 132.000 TL</span></td><td data-l="200 kişi, en düşük"><span><b class="num">237.000 TL</b></span></td></tr>
+<!-- prices:end -->
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <section class="wrap py-16 lg:py-24">
+    <h2 class="text-[30px] lg:text-[40px]">Ayrı ayrı planlama mı, paket mi?</h2>
+    <div class="tbox mt-8"><table class="stack">
+<!-- versus:start --><thead><tr><th scope="col">Ölçüt</th><th scope="col">Ayrı ayrı planlama</th><th scope="col">Her şey dahil paket</th></tr></thead><tbody><tr><th scope="row">Fiyat görünürlüğü</th><td data-l="Ayrı ayrı planlama"><span>Her kalem ayrı</span></td><td data-l="Her şey dahil paket"><span>Çoğunlukla tek toplam</span></td></tr><tr><th scope="row">Menü ve müzik seçimi</th><td data-l="Ayrı ayrı planlama"><span>Dilediğin firma</span></td><td data-l="Her şey dahil paket"><span>Mekanın anlaşmalı firmaları</span></td></tr><tr><th scope="row">Sözleşme sayısı</th><td data-l="Ayrı ayrı planlama"><span>Üç</span></td><td data-l="Her şey dahil paket"><span>Bir</span></td></tr><tr><th scope="row">Koordinasyon</th><td data-l="Ayrı ayrı planlama"><span>Sende, tek panelden</span></td><td data-l="Her şey dahil paket"><span>Mekanda</span></td></tr><tr><th scope="row">Tek tedarikçi iptal ederse</th><td data-l="Ayrı ayrı planlama"><span>Yalnızca o kalem değişir</span></td><td data-l="Her şey dahil paket"><span>Bütün plan etkilenir</span></td></tr><tr><th scope="row">Kime uygun?</th><td data-l="Ayrı ayrı planlama"><span>Seçimi kendi yapmak isteyen çift</span></td><td data-l="Her şey dahil paket"><span>Az karar vermek isteyen çift</span></td></tr></tbody><!-- versus:end -->
+    </table></div>
+  </section>
+
+  <section class="bg-sand" id="sss">
+    <div class="wrap py-16 lg:py-24">
+      <h2 class="text-[30px] lg:text-[40px]">Aklındaki sorular</h2>
+      <div class="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
+<!-- faq:start -->
+<article id="kendi-dugunumu-ayri-ayri-nasil-planlarim"><h3 class="text-xl lg:text-[22px]">Kendi düğünümü ayrı ayrı nasıl planlarım?</h3><p class="mt-3 leading-relaxed">Önce düğün tarihini, şehri ve tahmini kişi sayısını belirle. O tarihte müsait salonu seç, ardından salonun konumuna hizmet veren yemek firmasını ve müzik ekibini ekle. Üç kalemin toplamını tek planda gör ve hepsine aynı anda teklif isteği gönder. Üçünden de yazılı müsaitlik teyidi gelmeden hiçbirine kapora ödeme.</p></article>
+<article id="dugun-salonu-yemek-ve-muzik-maliyeti-nasil-hesaplanir"><h3 class="text-xl lg:text-[22px]">Düğün salonu, yemek ve müzik maliyeti nasıl hesaplanır?</h3><p class="mt-3 leading-relaxed">Tahmini toplam, salon kirası + (kişi başı yemek fiyatı × misafir sayısı) + müzik ücreti formülüyle bulunur. Örneğin 200 kişilik düğünde 320.000 TL salon, kişi başı 1.450 TL yemek ve 95.000 TL müzik toplam 705.000 TL eder. Ulaşım, süsleme, servis bedeli ve verginin fiyata dahil olup olmadığını teklifte ayrıca sor.</p></article>
+<article id="once-salonu-mu-yemegi-mi-muzigi-mi-ayirtmaliyim"><h3 class="text-xl lg:text-[22px]">Önce salonu mu, yemeği mi, müziği mi ayırtmalıyım?</h3><p class="mt-3 leading-relaxed">Önce salonu ayırt. Salon hem tarihi hem kapasiteyi hem de diğer ekiplerin gideceği konumu belirler. Aynı salon bir günde genellikle tek düğün alır, bu yüzden en hızlı o dolar. Yemek firmasını ve müzik ekibini salon teyidiyle aynı hafta içinde seç. Kesin kişi sayısını yemek firmasına sözleşmede yazan tarihte bildir.</p></article>
+<article id="musait-ve-opsiyonlu-ne-demek"><h3 class="text-xl lg:text-[22px]">Müsait ve opsiyonlu ne demek?</h3><p class="mt-3 leading-relaxed">Müsait, tedarikçinin o tarihi takviminde boş gösterdiği ve kimseye söz vermediği anlamına gelir. Opsiyonlu ise tarihin başka bir çift için geçici olarak, en fazla 72 saat tutulduğunu gösterir. Opsiyon süresi dolarsa tarih yeniden müsait olur. Opsiyonlu tedarikçiye yine teklif isteği gönderebilirsin, ancak yanında mutlaka müsait bir favorin daha bulunsun.</p></article>
+<article id="yemek-firmasi-ve-muzik-ekibi-salona-ne-kadar-yakin-olmali"><h3 class="text-xl lg:text-[22px]">Yemek firması ve müzik ekibi salona ne kadar yakın olmalı?</h3><p class="mt-3 leading-relaxed">Pratik bir başlangıç sınırı 40 kilometredir. Sistem seçtiğin salonu merkez alır, belirlediğin yarıçaptaki ekipleri gösterir ve hizmet alanı salona yetmeyen firmaları eler. Mesafe arttıkça sıcak yemeğin taşınması, ses sisteminin kurulumu ve gece dönüşü zorlaşır. Şehir dışı salonlarda yol ücretini ve kurulum saatini teklife mutlaka yazdır.</p></article>
+<article id="her-sey-dahil-paket-mi-ayri-ayri-planlamak-mi-daha-uygun"><h3 class="text-xl lg:text-[22px]">Her şey dahil paket mi, ayrı ayrı planlamak mı daha uygun?</h3><p class="mt-3 leading-relaxed">Tek muhatap ve az karar istiyorsan paket, menüyü, müziği ve bütçe dağılımını kendin belirlemek istiyorsan ayrı planlama uygundur. Ayrı planlama her zaman daha ucuz değildir. Avantajı, her kalemin fiyatını görüp yalnızca önemsediğin bölüme harcamandır. Karar vermeden önce aynı kişi sayısı ve aynı saatler için iki toplamı yan yana koy.</p></article>
+<article id="kapora-ve-iptal-kosullarinda-neye-bakmaliyim"><h3 class="text-xl lg:text-[22px]">Kapora ve iptal koşullarında neye bakmalıyım?</h3><p class="mt-3 leading-relaxed">Her tedarikçiyle ayrı sözleşme yaptığın için üç iptal koşulunu birlikte oku. Salon iptal edilirse yemek ve müzik kaporasının ne olacağını yazılı sor. Profillerde koşullar üç düzeyde gösterilir: esnek planda 60 gün öncesine kadar tam iade, orta planda 90 gün öncesine kadar yarım iade, sıkı planda yalnızca tarih değişikliği vardır.</p></article>
+<article id="salon-disaridan-yemek-firmasi-kabul-etmezse-ne-yapmaliyim"><h3 class="text-xl lg:text-[22px]">Salon dışarıdan yemek firması kabul etmezse ne yapmalıyım?</h3><p class="mt-3 leading-relaxed">Ayrı planlama yalnızca salon dış tedarikçiye izin veriyorsa mümkündür. Bu platforma, dışarıdan yemek firması ve müzik ekibi kabul ettiğini beyan eden salonlar alınır. Listede olmayan bir salonla görüşüyorsan sözleşmeden önce üç şeyi sor: dış catering ücreti var mı, mutfak kullanılabiliyor mu, müzik için saat ve desibel sınırı nedir?</p></article>
+<!-- faq:end -->
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="view wrap py-10 lg:py-14" id="v-karsilastir" hidden><h1 class="text-4xl lg:text-5xl">Teklifleri karşılaştır ve onayla</h1><div id="cmp"></div></div>
+<div class="view wrap py-10 lg:py-14" id="v-teklifler" hidden><h1 class="text-4xl lg:text-5xl">Tekliflerim</h1><div id="reqs"></div></div>
+<div class="view wrap py-10 lg:py-14" id="v-tedarikci" hidden><h1 class="text-4xl lg:text-5xl" id="supH">İşletme paneli</h1><div id="sup"></div></div>
+<div class="view wrap py-10 lg:py-14" id="v-seo-aeo" hidden><h1 class="text-4xl lg:text-5xl">Arama motoru bu sayfayı nasıl görüyor?</h1><div id="seo"></div></div>
+<div class="view wrap py-6 lg:py-14" id="v-giris" hidden></div>
+<div class="view wrap py-6 lg:py-14" id="v-kayit" hidden></div>
+<div class="view wrap py-10 lg:py-14" id="v-hesap" hidden></div>
+</main>
+
+<footer class="bg-sage-deep text-ivory">
+  <div class="wrap grid gap-5 py-12">
+    <p class="font-serif text-2xl text-white">Ayrıca</p>
+    <p class="max-w-[68ch]">Düğün salonu, yemek ve müziği ayrı ayrı planlama platformu. Üniversite projesi olarak hazırlanmış bir prototiptir. İşletmeler ve yorumlar kurgudur, gerçek mesaj gönderilmez.</p>
+    <p><a class="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" href="#kayit/isletme">İşletmeni ekle</a></p>
+    <nav aria-label="Şehir sayfaları" class="flex flex-wrap gap-x-6 not-has-[a]:hidden">
+<!-- links:start --><!-- links:end -->
+    </nav>
+    <p class="text-sm">İl ve ilçe konumları: <a class="underline underline-offset-4" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, <a class="underline underline-offset-4" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+    <details id="fotograflar" class="border-t border-ivory/25 pt-3">
+      <summary class="w-fit cursor-pointer py-2.5 font-semibold text-white">Fotoğraf künyeleri</summary>
+      <p class="mt-2 max-w-[68ch]">Fotoğraflar gerçektir ama temsilidir; buradaki kurgu işletmelere ait değildir. Hepsi <a class="underline underline-offset-4" href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a> lisanslıdır. Kırpıldı, renkleri ve boyutları düzenlendi.</p>
+      <ul class="mt-4 gap-x-10 text-sm leading-7 sm:columns-2 lg:columns-3">
+<!-- credits:start -->
+<li>Erguvan Yalı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/tregde/7419413972" target="_blank" rel="noopener">Skalldyrbord dekket opp på Ryvingen</a>, Tregde Ferie</li>
+<li>Göl Köşkü: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/ghostman/16271600174" target="_blank" rel="noopener">_MG_3165</a>, Gh0stman</li>
+<li>Çınaraltı Bahçe: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/oabe/6930280785/" target="_blank" rel="noopener">554ocon</a>, Family O'Abé</li>
+<li>İncek Kır Bahçesi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/cloudchaser32000/8455069752" target="_blank" rel="noopener">wedding HDR</a>, Dan Eckert</li>
+<li>Taş Ambar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/wedding-photography-by-jonathan-day/4789284731" target="_blank" rel="noopener">Bury_Court_Barn_080</a>, Jonathan Day</li>
+<li>Salon Meridyen: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/kwl/3317307473" target="_blank" rel="noopener">Glamorous</a>, Kenny Louie</li>
+<li>Teras 34: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/mallorca-hotels/8269037915" target="_blank" rel="noopener">001 090</a>, Amic Hoteles Hotel Horizonte</li>
+<li>Kadıköy Nikâh Evi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/wedding-photography-by-jonathan-day/4789902778" target="_blank" rel="noopener">Bury_Court_Barn_022</a>, Jonathan Day</li>
+<li>Pendik Kristal Davet: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/panpacificvancouver/5713409809" target="_blank" rel="noopener">JONETSUpanpac11</a>, Pan Pacific</li>
+<li>Başkent Balo: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/59640693@N06/5452875369" target="_blank" rel="noopener">Grand Hôtel du Lac - Vevey</a>, Grand Hotel du Lac</li>
+<li>Etimesgut Tuğla Fabrika: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/yodelanecdotal/9155055170" target="_blank" rel="noopener">Year End Party 2012</a>, Yahoo</li>
+<li>Zeytin Avlu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/alpesdehauteprovence-tourisme/16102056257" target="_blank" rel="noopener">La Bonne Etape - Château Arnoux</a>, ADT 04</li>
+<li>Alaçatı Rüzgâr Evi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jeanlouis_zimmermann/14777255994" target="_blank" rel="noopener">château de la Serre (SORGUES,FR84)</a>, jean-louis Zimmermann</li>
+<li>Kordon Davet: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/panpacificvancouver/5693917055" target="_blank" rel="noopener">02</a>, Pan Pacific</li>
+<li>Bağlar Çiftliği: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/vasile23/5978680129" target="_blank" rel="noopener">Lavaux</a>, Vasile Cotovanu</li>
+<li>Bağarası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/a_little_brighter/12352452583" target="_blank" rel="noopener">DSC_0139</a>, Harold Litwiler</li>
+<li>Sini Sofra: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/lafoodie/15525678259" target="_blank" rel="noopener">Dinner on the LA River</a>, L.A. Foodie</li>
+<li>Limon Ağacı Mutfak: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jeffreyww/14699789282" target="_blank" rel="noopener">Mmm... Caprese &#34;bites&#34; with balsamic glaze</a>, jeffreyw</li>
+<li>Bereket Catering: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/phalinn/7968076694" target="_blank" rel="noopener">Open House Aidilfitri 2012</a>, Phalinn Ooi</li>
+<li>Atölye Tabak: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/elosaatio/16954536202" target="_blank" rel="noopener">Bocuse d´Or Suomen karsinta 2015 Eero Vottonen, Alkuruoka</a>, ELO -säätiö</li>
+<li>Ot ve Köz: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/anakbrunei/7673518434/" target="_blank" rel="noopener">13-DSC_2974</a>, Reedz Malik</li>
+<li>Lokma Kokteyl: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/richardmunckton/5281025166" target="_blank" rel="noopener">Hors d'oeuvre by Auriole Potter</a>, Richard Munckton</li>
+<li>Ankara Sofrası Catering: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/toolmantim/5919098986" target="_blank" rel="noopener">Turkish is the new Mexican</a>, Tim Lucas</li>
+<li>Kavaklı Mutfak: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/uetliberg/11697820816" target="_blank" rel="noopener">Feines Lamm</a>, Uetliberg</li>
+<li>Hasat Büfe: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/letorri/5832151670" target="_blank" rel="noopener">free home made Tuscan food!</a>, Gabriele Cantini</li>
+<li>Ege Otları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/bensutherland/5679439690" target="_blank" rel="noopener">King prawns in garlic</a>, Ben Sutherland</li>
+<li>Körfez Catering: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/meemal/4695832672" target="_blank" rel="noopener">Nova's Spread</a>, Naomi</li>
+<li>İmbat Kokteyl: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/goincase/2214534955/" target="_blank" rel="noopener">IMG_9869.jpg</a>, Incase</li>
+<li>Plak Gecesi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/assillo/12551145573" target="_blank" rel="noopener">Platine tourne-disques</a>, assillo</li>
+<li>Meşk Topluluğu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/renemensen/7882392788" target="_blank" rel="noopener">Full colour festival 2012 - Emmen - Haytham Safia</a>, Alias 0591</li>
+<li>Boğaz Caz Beşlisi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/93006384@N05/8468273224" target="_blank" rel="noopener">Clarinet</a>, stephanie.lafayette</li>
+<li>Defne Solo: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/x1brett/6531344223" target="_blank" rel="noopener">Tacoma ER22C SJ</a>, brett jordan</li>
+<li>Davulcu Kardeşler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/fnvbondgenoten/4504613183" target="_blank" rel="noopener">Noordeinde_100408X15</a>, FNV Bondgenoten</li>
+<li>Gece Vardiyası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/lukasmartini/8613963762" target="_blank" rel="noopener">IMG_7966</a>, Lukas Martini</li>
+<li>Kavaklıdere Orkestrası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/konserthuset/5613882815/" target="_blank" rel="noopener">Valthorn</a>, Helsingborgs Konserthus</li>
+<li>DJ Ayaz: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/heisenbergmedia/13082906944/" target="_blank" rel="noopener">SXSW14 - Austin, Texas - Image by Dan Taylor-28</a>, Heisenberg Media</li>
+<li>Seymen Bandosu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/kamshots/9248169905" target="_blank" rel="noopener">Untitled</a>, Kamyar Adl</li>
+<li>Zeybek Topluluğu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/josephers/2543002526" target="_blank" rel="noopener">violin</a>, Joseph Choi</li>
+<li>Meltem DJ Set: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/sebilden/10140276123" target="_blank" rel="noopener">Hand of the DJ</a>, David J</li>
+<li>Liman Akustik: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/garryknight/5866527878" target="_blank" rel="noopener">Celebrating Sanctuary 2011 - 33</a>, Garry Knight</li>
+<li>Kapak: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/pasargadacomunicacao/19063237928" target="_blank" rel="noopener">Decoração para almoço. Evento particular</a>, Pasárgada Comunicação</li>
+<li>Mum ışığında kadehli yuvarlak masalarla balo salonu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/zoe0919/6646222885" target="_blank" rel="noopener">reception13</a>, zoe.wang</li>
+<li>Bordo kurdeleli beyaz sandalyeler dizilmiş aydınlık tören salonu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/video4net/4101832210" target="_blank" rel="noopener">Fallowfields Civil Ceremony Room</a>, Pete Bellis</li>
+<li>Avizeli loş salonda beyaz örtülü sandalyeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/dasickis/93265936" target="_blank" rel="noopener">Fancy Indian Restaurant (3)</a>, Praful Mathur</li>
+<li>Geniş pencereli salonda siyah kurdeleli yuvarlak masa: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jblmmwr/9735059176" target="_blank" rel="noopener">Grand opening Conference Center 2013 by Cinderella 125</a>, JBLM  MWR</li>
+<li>Mavi örtülü masa ve beyaz sandalyelerle davet salonu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/robscomputer/4744449645" target="_blank" rel="noopener">5dmk2_-1677-81</a>, Robert Freiberger</li>
+<li>Beyaz boyalı aydınlık salonda sade masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/andrewr/28127248" target="_blank" rel="noopener">Hillstone Setup for a Wedding</a>, Andrew Roberts</li>
+<li>Kâğıt fenerler ve ışık zincirleriyle süslü ahşap ambar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/inparistexas/6860294218" target="_blank" rel="noopener">Pink Twig Wedding &#38; Event Planning Downtown Paris Texas 2012</a>, Amy Claxton</li>
+<li>Kemerli beyaz duvarlı salonda pembe detaylı masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/barockschloss/14124393318" target="_blank" rel="noopener">Remise im Schloss Zeilitzheim</a>, barockschloss</li>
+<li>Ahşap tavanlı, camlı salonda akşam yemeği masaları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/lemoyne/14007520412" target="_blank" rel="noopener">Le Moyne in New York</a>, Iggy Dolphin</li>
+<li>Koyu örtülü masada dal biçimli masa süsü: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/nyc_xmas/3120887509/in/photolist-5KMn8k-6ogC9Y-5YS8Xv-5xsmpX-s5PZgd-9LWLh7-dA5JuN-5TXeGu-83FJrG-4LnbLM-rgUvin-4Z3tuW-r72uyY-27G2Gk-6o32od-dUFA3Q-6L6BSF-o3DDoU-dmu3VT-3oHbsM-r4sjym-qajdcM-6VSi3y-6RoXbR-ajJD1y-6ogXKh-9h4VgV-rVKdhN-8BfDDa-hJqnK-6RoX2e-6nYNKr-8BidDh-3eFbjg-9GfTPu-TkAyP-2swac2-9vWSVQ-5Cx5yf-5Ct3JV-2QLRsw-3oMMdo-3eKyoo-3eFaZD-5EoNyH-2QMk1b-8Bf7Ak-9TkR82-6od1eF-7Hd1gr" target="_blank" rel="noopener">Wedding Decor</a>, Jose and Roxanne</li>
+<li>Ahşap kirişli odada uzun yemek masası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/janitors/13554231093" target="_blank" rel="noopener">HTC One (M8) sample</a>, Kārlis Dambrāns</li>
+<li>Kemerli beyaz salonda örtülü yuvarlak masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/barockschloss/14226977870" target="_blank" rel="noopener">White Wedding</a>, barockschloss</li>
+<li>Mor ışıklı endüstriyel salonda kokteyl masaları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/technopolisplc/10307050616" target="_blank" rel="noopener">178</a>, Technopolis Plc</li>
+<li>Mavi ışıklı modern davet salonu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/alevieira/6837404803" target="_blank" rel="noopener">Eventos2011_Alex Vieira (16)</a>, Alex Vieira</li>
+<li>Tuğla duvarlı salonda kırmızı örtülü masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jewishwomensarchive/5529469744" target="_blank" rel="noopener">Setting up at the Fire Museum</a>, Jewish Women&#38;#x27;s Archive</li>
+<li>Gün batımında kırmızı halılı bahçe tören yolu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/dassan/8707855789" target="_blank" rel="noopener">Casamento Glaucia e Eduardo</a>, F. Dassan</li>
+<li>Çim üstünde beyaz sandalyeli, koyu örtülü masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/61733410@N07/5866280948" target="_blank" rel="noopener">Espacio para bodas comuniones y eventos en Valencia (1)</a>, Masía el Ferrajón</li>
+<li>Uzun çiçek aranjmanlı masalar ve siyah sandalyeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/championshipcatering/8167300105" target="_blank" rel="noopener">Abundant Bouquet</a>, Championship  Catering</li>
+<li>Gece bahçede beyaz uzun yemek masası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/clubtransatlantico/9200414577" target="_blank" rel="noopener">Espaço Pérgola</a>, Club Transatlântico</li>
+<li>Güneşli çimde beyaz katlanır sandalyeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/cwillbounds/7304641142" target="_blank" rel="noopener">Reserved</a>, cwillbounds</li>
+<li>Işıklı beyaz çadırda yeşil örtülü masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/calliope/758067782" target="_blank" rel="noopener">dining room</a>, liz west</li>
+<li>Güneş ışığında bağ yaprakları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/robbertholf/20643624350" target="_blank" rel="noopener">Hopland Vineyards</a>, Rob Bertholf</li>
+<li>Tepelere yayılan bağ sıraları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/phalaenopsisaphrodite523/5830427088" target="_blank" rel="noopener">Langhe</a>, Francesca Cappa</li>
+<li>Palmiyeli bahçede havuzlu ev: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/viaggioroutard/14757501442" target="_blank" rel="noopener">Ville pazzesche che si vedono solo a Ibiza</a>, Viaggio Routard</li>
+<li>Akşam ışığında havuzlu bahçe ve köşk: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/rodeime/16253330250" target="_blank" rel="noopener">1_20150202_Bali_Semara Resort and Spa Seminyak_low res.jpg</a>, Roderick Eime</li>
+<li>Saksı bitkileriyle çevrili taş avlu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/125857513@N06/14599653518" target="_blank" rel="noopener">lovely inner garden</a>, Ulbrecht Hopper</li>
+<li>Mum ışığında örtülü teras masaları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/79565689@N08/11208135025/" target="_blank" rel="noopener">Confetti</a>, caffesargenti</li>
+<li>Akşam ışıklı bahçede şemsiye altında masa: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/28047191@N02/2615545611" target="_blank" rel="noopener">H. Astoria - Romantic Garden Table-night</a>, Hotel Montecatini Terme</li>
+<li>Ahşap pergola altında bahçe yolu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/39908901@N06/10320826355" target="_blank" rel="noopener">Trellis at Noerenberg Gardens - Lake Minnetonka</a>, m01229</li>
+<li>Yan yana uzun masalar ve beyaz sandalyeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/gesika22/15370613554" target="_blank" rel="noopener">art-1</a>, Jessica Fiess-Hill</li>
+<li>Koyu mavi duvarlı, avizeli salonda şamdanlı masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/robynlou8/4382284091" target="_blank" rel="noopener">Set up for Wedding</a>, Robynlou Kavanagh</li>
+<li>Taş teraslı bahçede ahşap masalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/grahamstanley/451114676" target="_blank" rel="noopener">Hotel Costa Bella, Santiago de Compostela, Galicia</a>, Graham Stanley</li>
+<li>Taş duvar önünde çimde ahşap sedir ve masa: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/shht/487122558" target="_blank" rel="noopener">ESGLÈSIA SANT PERE DESPLÀ (Arbúcies)</a>, Miquel C.</li>
+<li>Pencere önünde çiçekli yuvarlak yemek masası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/bsabarnowl/6210002418" target="_blank" rel="noopener">29897 Julia and David's Wedding Reception - Glenmore Country Club</a>, Bill McChesney</li>
+<li>Işık zincirli salonda çiçekli uzun masa: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/tbird918/14981539664" target="_blank" rel="noopener">10405272_705200362851113_3784674322889477255_n</a>, theresaunfried</li>
+<li>Beyaz tabakta sebzeli şef sunumu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/cityfoodsters/9442636396" target="_blank" rel="noopener">Berkshire Pork, Zucchini, Snow Pea, Almonds</a>, City Foodsters</li>
+<li>Peynirli küçük kanepeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/rubenstein_/4131411423" target="_blank" rel="noopener">IMG_8357</a>, Rubenstein</li>
+<li>Çiçekle süslenmiş deniz ürünü lokmalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/othree/15464785809" target="_blank" rel="noopener">台南 流水席</a>, othree</li>
+<li>Ekmek üstünde kaparili balık ezmesi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/amrufm/2351280454" target="_blank" rel="noopener">Egg Canapes with Pickled Relish</a>, amrufm</li>
+<li>Karidesli ve yumurtalı açık sandviç: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jooon/3690010877" target="_blank" rel="noopener">Räksmörgås</a>, Jon Åslund</li>
+<li>Yeşil otlu küçük kanepeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/chiemseehotel/13734895105" target="_blank" rel="noopener">Canapes Häppchen Schnitten Imbiss Brotzeit Kaffeepause Hotel Chiemsee Golf Resort Grassau</a>, Golf Resort Achental Team</li>
+<li>Cam tabakta karışık kanepeler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/carbonnyc/4262781024" target="_blank" rel="noopener">Canapes</a>, David Goehring</li>
+<li>Limon dilimli küçük ekmekler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/veganfeast/3767754660" target="_blank" rel="noopener">Champagne Grape Bruchetta</a>, Vegan Feast Catering</li>
+<li>Tepside zeytinli, sebzeli çöp lokmalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/daijihirata/8712775027" target="_blank" rel="noopener">DSC_3757</a>, Daiji Hirata</li>
+<li>Kızarmış ekmekte domates, roka ve peynir: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/lafoodie/14472362997" target="_blank" rel="noopener">The Lounge at Casa</a>, L.A. Foodie</li>
+<li>Pasta ve meyvelerle tatlı büfesi: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/facing-my-life/15051381480/" target="_blank" rel="noopener">DSC_4703</a>, Crosa</li>
+<li>Küçük kâselerde meyveli tatlılar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/weltbild-schweiz/6875419797/" target="_blank" rel="noopener">Weltbild Fest 2012</a>, Weltbild Verlag GmbH</li>
+<li>Gül süslemeli küçük pastalar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/betsyweber/109951969" target="_blank" rel="noopener">DSCN1994</a>, Betsy Weber</li>
+<li>Pilav üstünde şiş kebap ve salata: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/kennejima/9145510315" target="_blank" rel="noopener">Bursa</a>, kennejima</li>
+<li>Közlenmiş sebzelerle şiş kebap tabağı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/dantaylor/3538314078" target="_blank" rel="noopener">Dinner at Kosk, Kalkan</a>, Dan Taylor-Watt</li>
+<li>Köfte, bulgur ve salata tabağı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/toolmantim/15140609418" target="_blank" rel="noopener">Post climb adana</a>, Tim Lucas</li>
+<li>Mavi desenli tabakta enginar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/frank-wouters/3703518807/" target="_blank" rel="noopener">gekookte artisjok</a>, belgianchocolate</li>
+<li>Ahşap kapta taze enginarlar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jeepersmedia/15603527048" target="_blank" rel="noopener">Artichokes</a>, Mike Mozart</li>
+<li>Renkli sebzelerle dizilmiş şişler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/rusty_clark/16168318743" target="_blank" rel="noopener">Shish Kabob</a>, Rusty Clark - On the Air M-F 8am-noon</li>
+<li>Izgarada otlu et şişler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/themoonkeeper/7668715414" target="_blank" rel="noopener">Shashlik</a>, Valters Krontals</li>
+<li>Sosuyla servis edilen kuzu pirzola: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/adactio/14325266977" target="_blank" rel="noopener">Lamb</a>, Jeremy Keith</li>
+<li>Kuşkonmaz ve biberle pirzola tabağı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/neeta_lind/5619416501" target="_blank" rel="noopener">IMG_5443</a>, Neeta Lind</li>
+<li>Beyaz peynirli, zeytinli domates salatası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/curious-food-lover/4256839609" target="_blank" rel="noopener">DSCN2238</a>, Marijke Blazer</li>
+<li>Yumurtalı ve zeytinli karışık salata: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/wordridden/509938515" target="_blank" rel="noopener">Salade Niçoise</a>, Jessica Spengler</li>
+<li>Turplu, domatesli büyük yeşil salata: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/i_love_madonna/13224735435" target="_blank" rel="noopener">Organic produce equals...</a>, Marawder</li>
+<li>Baharatlı sarı pilav: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/bokchoi-snowpea/5149778996" target="_blank" rel="noopener">OmeiLobsterCourse4</a>, snowpea&#38;amp;bokchoi</li>
+<li>Sebzeli ve maydanozlu pilav: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/naminami/2053573450" target="_blank" rel="noopener">11. nädal: Usbeki pilaff rosinatega</a>, Pille</li>
+<li>Taze filizlerle süslenmiş tabak: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/tweber/2394615634" target="_blank" rel="noopener">Wasabi &#38;quot;cheesecake&#38;quot; with ahi at Sam Choy's Diamond Head.</a>, tweber1</li>
+<li>Kare tabakta katmanlı tatlı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/catorze/5117639570" target="_blank" rel="noopener">Goxua caramelizada con helado de Zurracapote</a>, Javier Leiva</li>
+<li>Limonlu ızgara karides: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jorge-11/5603749996" target="_blank" rel="noopener">Barcelona</a>, George M. Groutas</li>
+<li>Düğün masasında ortaya servis edilen et yemeği: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/twocreativenerds/4509475933" target="_blank" rel="noopener">vi&#38;ryan-362</a>, Ryan &#38;amp; Vi</li>
+<li>Gri pikapta duran plak: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/bowbrick/16958536695" target="_blank" rel="noopener">Styx stuck</a>, Steve  Bowbrick</li>
+<li>Eski model pikap tablası: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/everfalling/4030589635" target="_blank" rel="noopener">Thorens LP Player TD-124 + Rabco SL-8E</a>, Everfalling</li>
+<li>Ahşap gövdeli pikap: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/tanais/3322577686" target="_blank" rel="noopener">Some 'trane in the post: Pursuance</a>, b o w n o s e</li>
+<li>Ahşap masada DJ pikabı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/negativz/29465060" target="_blank" rel="noopener">30.09</a>, Rodrigo Senna</li>
+<li>Asılı duran renkli etiketli plaklar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/stevensnodgrass/5369135056" target="_blank" rel="noopener">Vinyl</a>, Steve Snodgrass</li>
+<li>Kırmızı kablolu ses mikseri: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/64673343@N04/15050226854" target="_blank" rel="noopener">Let it flow</a>, Albert_AA</li>
+<li>Mavi sahne ışığında klavye ve ses düzeni: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/asianxjay/8378670415" target="_blank" rel="noopener">Set Up</a>, Jay D</li>
+<li>Siyah kuyruklu piyano: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/thiago_avancini/5146223587" target="_blank" rel="noopener">29ª BIENAL</a>, Thiago A.</li>
+<li>Konser sahnesinde kuyruklu piyano: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/pheezy/4298884505" target="_blank" rel="noopener">SFCM</a>, evan p. cordes</li>
+<li>Boş salonun önünde piyano ve tabure: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/oldpiano/5637747696" target="_blank" rel="noopener">Yamaha C6 Grand Piano</a>, Daryl Durand</li>
+<li>Piyano tuşlarının yakın görünümü: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/yuht-a/2197035593" target="_blank" rel="noopener">My old close friend</a>, Yuht (Thuy Nguyen)</li>
+<li>Eski ahşap piyanonun tuşları: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/rhodesj/14383191205" target="_blank" rel="noopener">_DSC5224</a>, rhodesj</li>
+<li>Altın renkli trompet: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/derek_b/7707719934" target="_blank" rel="noopener">Satchmo2012_Jason Harrelson's &#38;quot;Satchmo&#38;quot; trumpet</a>, Derek Bridges</li>
+<li>Trompet sübaplarının yakın görünümü: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/konserthuset/5620869357" target="_blank" rel="noopener">Bleckblås</a>, Helsingborgs Konserthus</li>
+<li>Piyano önünde klarnet çalan eller: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/jimmcd/3356816485" target="_blank" rel="noopener">clarinet</a>, Jim McDougall</li>
+<li>Sahne ışığında kontrbas: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/ganbei/3671724970/" target="_blank" rel="noopener">Double bass - Jararaja, Festival Carniola</a>, Ekke</li>
+<li>Karanlık sahnede kırmızı çello: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/howlcollective/6446038767" target="_blank" rel="noopener">Cello at Howl 24/11/2011</a>, Howl Arts Collective</li>
+<li>Stüdyoda kurulu davul seti: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/eyeliam/2544890865" target="_blank" rel="noopener">IMG_6593</a>, Jason Lander</li>
+<li>Kırmızı ışıkta eski tip mikrofon: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/supa_pedro/2575844004" target="_blank" rel="noopener">more Sennheiser lust</a>, Daniel Means</li>
+<li>Duvar önünde sıralanmış mikrofonlar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/goincase/5036980930" target="_blank" rel="noopener">microphones</a>, Incase</li>
+<li>Ayağına takılı sahne mikrofonu: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/zigazou76/4121754262" target="_blank" rel="noopener">Micro</a>, Frédéric BISSON</li>
+<li>Siyah fon önünde mikrofon: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/zigazou76/4120982543" target="_blank" rel="noopener">Micro</a>, Frédéric BISSON</li>
+<li>Siyah fonda açık renk gitar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/ljguitar/408905867" target="_blank" rel="noopener">Bashkin OM - Myrtlewood/Italian Spruce 2004</a>, Larry Jacobsen</li>
+<li>Bal rengi akustik gitar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/85661855@N00/3280757769" target="_blank" rel="noopener">Unplugged</a>, irish10567</li>
+<li>Akustik gitar çalan el: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/gammaman/6248480247" target="_blank" rel="noopener">2011 Richmond Folk Festival</a>, Eli Christman</li>
+<li>Ahşap çitin önünde akustik gitar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/timjoyfamily/14446408304" target="_blank" rel="noopener">2003 Faith Saturn 6-string electro-acoustic</a>, Tim Walker</li>
+<li>Siyah örtü üstünde akustik gitar: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/ljguitar/422521825" target="_blank" rel="noopener">Chris's new Kronbauer</a>, Larry Jacobsen</li>
+<li>Keman gövdesinin yakın görünümü: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/sutherlandviolin/3418696910" target="_blank" rel="noopener">Oblique FF</a>, Andrew Sutherland</li>
+<li>Kemanın tellerinin yakın görünümü: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/stevensnodgrass/3874919754" target="_blank" rel="noopener">Violin</a>, Steve Snodgrass</li>
+<li>Kutusunda keman ve yayı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/neu4bauer/9322802510" target="_blank" rel="noopener">A trip to Elmshorn for CVmag</a>, Thea N.</li>
+<li>Akordeon çalan eller: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/oggiedog/4837102202" target="_blank" rel="noopener">Victoria, BC</a>, Herb Neufeld</li>
+<li>Notalar, ahşap flütler ve telli çalgı: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/striatic/10287884" target="_blank" rel="noopener">instruments</a>, hobvias sudoneighm</li>
+<li>İşlemeli küçük akordeon: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/peter-trimming/11929914514/" target="_blank" rel="noopener">Dipper No.188</a>, Peter Trimming</li>
+<li>Ahşap kasnaklı trampetler: <a class="underline underline-offset-4" href="https://www.flickr.com/photos/bigdrumthump/3213706780" target="_blank" rel="noopener">taye drums 8</a>, bigdrumthump.com</li>
+<!-- credits:end -->
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<div id="bar" class="sticky bottom-0 z-[36] border-t border-line bg-white/97 shadow-[0_-8px_30px_#1f242114] backdrop-blur lg:hidden"></div>
+<dialog id="dlg" class="sheet" aria-label="Ayrıntı"></dialog>
+<div id="toast" role="status" class="pointer-events-none fixed inset-x-4 bottom-24 z-[60] mx-auto flex w-fit max-w-[calc(100vw-2rem)] lg:ml-6 items-center gap-4 rounded-2xl bg-ink px-5 py-2 text-[15px] text-ivory opacity-0 shadow-lg transition-opacity duration-300 lg:bottom-8"></div>
+<script src="js/places.js"></script>
+<script src="js/data.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/seo.js"></script>
+<script src="js/account.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
