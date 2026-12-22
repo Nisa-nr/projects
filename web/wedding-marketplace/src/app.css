@@ -83,6 +83,10 @@
   .round { @apply grid size-11 flex-none place-items-center rounded-full border border-edge bg-white text-ink transition hover:border-sage hover:bg-mist disabled:border-line disabled:text-edge }
   .chip { @apply inline-flex min-h-11 flex-none items-center gap-2 rounded-full border border-line bg-white px-4 text-[15px] font-medium text-ink transition hover:border-sage aria-pressed:border-sage aria-pressed:bg-sage aria-pressed:text-white }
 
+  /* hesap türü sekmesi ve formdaki çoklu seçim */
+  .tab { @apply flex min-h-12 items-center justify-center rounded-xl px-3 text-center font-semibold text-ink no-underline transition hover:bg-white/60 aria-[current]:bg-white aria-[current]:shadow-sm }
+  .tick { @apply inline-flex min-h-11 flex-none cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-[15px] font-medium text-ink transition hover:border-sage has-checked:border-sage has-checked:bg-sage has-checked:text-white; &:has(:focus-visible) { outline: 3px solid var(--color-sage); outline-offset: 2px } }
+
   /* tedarikçi kartı */
   .card { @apply relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 ease-soft hover:-translate-y-1 hover:shadow-md }
   .card.on { box-shadow: 0 0 0 2px var(--color-sage), var(--shadow-md) }
@@ -114,7 +118,8 @@
   .step i { @apply grid size-9 flex-none place-items-center rounded-full border border-edge font-serif text-lg text-ink not-italic transition; font-variant-numeric: lining-nums }
   .step[aria-current] { @apply border-sage text-ink } .step[aria-current] i { @apply border-sage bg-sage text-white }
   .step.done i { @apply border-free-bg bg-free-bg text-free } .step.done[aria-current] i { @apply border-sage bg-sage text-white }
-  .step b { @apply block font-serif text-lg leading-tight font-medium whitespace-nowrap text-inherit lg:text-xl }
+  @media (max-width: 374px) { .step { @apply gap-1.5 px-0 } .step i { @apply size-7 text-base } .step b { font-size: 16px } }
+  .step b { @apply block font-serif min-[375px]:text-lg leading-tight font-medium whitespace-nowrap text-inherit lg:text-xl }
 
   table { @apply w-full border-collapse text-left text-[15px] }
   caption { @apply pb-3 text-left text-sm text-mute }

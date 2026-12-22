@@ -35,6 +35,8 @@ Farkımız sıralamada: bu sistemde **tarih ilk filtredir**, arama sonucu değil
 | Çift | Toplamı bilmek istiyorum | Kişi sayısı veya paket değişince toplam hemen güncellenir |
 | Çift | Uyumsuz seçim yapmayayım | Kapasite, hizmet alanı veya doluluk çakışması varsa teklif düğmesi kapanır ve neden yazılır |
 | Çift | Tek seferde sormak istiyorum | Tek form, seçilen üçlüye ve istenirse favorilere gider |
+| Çift | Hesap açmadan bakmak istiyorum | Arama, plan ve karşılaştırma girişsiz çalışır; hesap yalnızca teklif isterken istenir ve kurulan plan kaybolmaz |
+| Tedarikçi | İşletmemi eklemek istiyorum | Tek formla kaydolur; ilan "Yeni" ve "Doğrulama bekliyor" etiketiyle aramada çıkar |
 | Tedarikçi | Takvimimi yönetmek istiyorum | Bir güne dokununca durum değişir ve aramaya yansır |
 | Tedarikçi | İstekleri yanıtlamak istiyorum | Teyit tarihi opsiyonlar; dolu yanıtı tarihi kapatır |
 | Yönetici | Sahte işletme istemiyorum | Belgesi onaylanmayan işletme doğrulama rozeti alamaz |
@@ -156,6 +158,9 @@ erDiagram
   VENDORS ||--o{ REVIEWS : alir
   VENDORS ||--o{ VERIFICATIONS : belgeler
   USERS ||--o{ REQUESTS : olusturur
+  USERS ||--o{ PLANS : kaydeder
+  USERS ||--o| VENDORS : yonetir
+  USERS ||--o{ SESSIONS : acar
   REQUESTS ||--|{ REQUEST_ITEMS : icerir
   VENDORS ||--o{ REQUEST_ITEMS : yanitlar
   REQUEST_ITEMS ||--o| BOOKINGS : donusur
@@ -165,7 +170,10 @@ erDiagram
 | Tablo | Önemli alanlar |
 |---|---|
 | `provinces`, `districts` | Resmi 81 il ve 973 ilçe: name, slug, geo (merkez noktası). İlçe adı tekil değildir, anahtar il + ilçedir |
-| `vendors` | category, name, slug, district_id, geo, min_guests, max_guests, service_km, base_price, attrs (jsonb), allows_outside_vendors, cancel_policy, published |
+| `users` | role (`musteri` / `isletme`), name, email, password_hash, email_verified_at, created_at. Tekil anahtar: email + role |
+| `sessions` | user_id, token_hash, expires_at, last_seen_at |
+| `plans` | user_id, province_id, district_id, day, guests, budget, items (jsonb) |
+| `vendors` | owner_id, category, name, slug, district_id, geo, min_guests, max_guests, service_km, base_price, attrs (jsonb), allows_outside_vendors, cancel_policy, published |
 | `packages` | vendor_id, name, includes, price, unit (`event` / `person`) |
 | `availability` | vendor_id, day, slot, status, hold_request_id, hold_until |
 | `requests` | user_id, day, province_id, district_id (boş olabilir), guests, note, created_at |
@@ -185,6 +193,10 @@ erDiagram
 | `GET /api/v1/vendors/{slug}` | Profil, paketler, yorumlar |
 | `GET /api/v1/vendors/{id}/calendar?month=2027-06` | Aylık durum. Neden dolu olduğu dışarı verilmez |
 | `POST /api/v1/cart/check` | Çakışma ve toplam |
+| `POST /api/v1/auth/register`, `/login`, `/logout` | Kayıt, giriş, çıkış. Kayıtta `role` zorunludur |
+| `POST /api/v1/auth/verify-email`, `/forgot`, `/reset` | E-posta doğrulama ve parola sıfırlama, tek kullanımlık ve süreli bağlantıyla |
+| `GET`, `PATCH`, `DELETE /api/v1/me` | Hesap bilgisi, düzenleme, silme |
+| `GET`, `PUT /api/v1/me/plan` | Müşterinin kayıtlı planı |
 | `POST /api/v1/requests` | Toplu teklif isteği. `Idempotency-Key` ile çift gönderim önlenir |
 | `POST /api/v1/requests/{id}/accept` | Kabul: seçilen bütün tarihler tek işlemde dolu yapılır, biri başarısızsa hiçbiri yazılmaz |
 | `PUT /api/v1/vendor/calendar` | Tedarikçi takvimi, toplu gün güncelleme |
@@ -201,6 +213,8 @@ erDiagram
 | `/mekanlar/istanbul/erguvan-yali/` | Salon profili | Evet |
 | `/yemek/…`, `/muzik/…` | Aynı yapı | Aynı kural |
 | Karşılaştırma, teklifler | Kişiye özel | Hayır |
+| `/giris/`, `/kayit/`, `/hesap/` | Müşteri ve işletme girişi, kayıt, hesap bilgileri | Hayır |
+| `/isletmeler/` | İşletme sahiplerine tanıtım | Evet |
 | `/panel/` | Tedarikçi paneli | Hayır |
 
 Ana ekran sırası: arama çubuğu (tarih, il, ilçe, kişi), üç numaralı adım, filtre + liste + Düğün Planım. Plan masaüstünde sağda, telefonda altta sabittir. Renk, yazı tipi ve bileşen kararları [TASARIM.md](TASARIM.md) belgesindedir.
@@ -217,7 +231,32 @@ Ana ekran sırası: arama çubuğu (tarih, il, ilçe, kişi), üç numaralı ad�
 
 Takvimin güncel kalması ürünün en zor kısmıdır. Önlemler: 14 gündür açılmayan takvim için hatırlatma, 30 günde "müsaitlik teyit edilmedi" etiketi, yanıt süresinin sıralamaya etkisi.
 
-## 11. Güven, hukuk, güvenlik
+## 11. Hesaplar ve giriş
+
+| Sayfa | Misafir | Müşteri | İşletme sahibi |
+|---|---|---|---|
+| Planla, profil | Açık | Açık | Açık |
+| Karşılaştır | Açık, form yerine kayıt daveti | Teklif formu açık | Form kapalı, nedeni yazılır |
+| Tekliflerim | Giriş ister | Yalnızca kendi istekleri | Panele yönlendirir |
+| İşletme paneli | Tanıtım sayfası | Tanıtım sayfası | Yalnızca kendi işletmesi |
+
+- Aynı e-postayla hem müşteri hem işletme hesabı açılabilir. Bilgiler diğer türe aitse bu, yalnızca parola doğruysa söylenir.
+- Hatalı parola ile kayıtsız e-posta aynı iletiyi alır.
+- İşletme kategorisi kayıttan sonra değişmez; paketler ve gelen istekler ona bağlıdır.
+- Hesap silinince ilan, gelen istekler ve kayıtlı plan da silinir.
+
+| Konu | Prototip | Gerçek sistem |
+|---|---|---|
+| Hesap kaydı | Tarayıcının `localStorage` alanı | PostgreSQL |
+| Parola | PBKDF2-SHA-256, 310.000 tur, kişiye özel tuz | argon2id, sunucuda |
+| Oturum | Tarayıcıdaki hesap kimliği | `HttpOnly`, `Secure`, `SameSite=Lax` çerez; süreli ve iptal edilebilir |
+| Deneme sınırı | Yok | IP ve hesap başına sınır, artan bekleme |
+| E-posta doğrulama, parola sıfırlama | Yok | Var |
+| Yetki | Arayüz gizler | Sunucu her istekte denetler, veritabanında satır düzeyinde yetki |
+
+Prototipteki giriş akışı gösterir, güvenlik sağlamaz: tarayıcıyı kullanan kişi kayıtları görebilir. Yayına alınacak sürümde bu katmanın tamamı sunucuya taşınır.
+
+## 12. Güven, hukuk, güvenlik
 
 - **Doğrulama rozeti** yalnızca vergi kaydı ve işletme belgesi onaylanınca verilir. "Helal" etiketi geçerli sertifika ister.
 - **Yorum** yalnızca platformda tamamlanan rezervasyondan sonra yazılır.
@@ -225,7 +264,7 @@ Takvimin güncel kalması ürünün en zor kısmıdır. Önlemler: 14 gündür a
 - **Cayma hakkı:** Mesafeli Sözleşmeler Yönetmeliği md. 15, belirli tarihte yapılması gereken bazı hizmetleri (yiyecek-içecek tedariki, eğlence gibi) cayma hakkı dışında tutar. Düğün hizmetlerinin her birinin bu kapsama girip girmediği yayından önce bir hukukçuya sorulmalıdır.
 - **Güvenlik:** tedarikçi yalnızca kendi kaydını değiştirebilir (satır düzeyinde yetki), form uçlarında hız sınırı, kullanıcı metinleri kaçışlanarak basılır, içerik güvenlik politikası (CSP).
 
-## 12. Kalite hedefleri
+## 13. Kalite hedefleri
 
 | Ölçüt | Hedef |
 |---|---|
@@ -237,7 +276,7 @@ Takvimin güncel kalması ürünün en zor kısmıdır. Önlemler: 14 gündür a
 
 Bunlar hedeftir; prototipte yalnızca hesap kuralları ve sayfa üretimi testlidir.
 
-## 13. Yol haritası
+## 14. Yol haritası
 
 1. **MVP:** tek şehir, 60 tedarikçi, arama + sepet + teklif + tedarikçi takvimi. Başarı ölçüsü: isteklerin yarısından çoğuna 24 saatte yanıt.
 2. **Rezervasyon:** kapora ödemesi, sözleşme, takvim eşitleme, yorumlar.

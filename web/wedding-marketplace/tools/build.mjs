@@ -74,7 +74,7 @@ ${A.ldText(ld, 0)}
 </script>
 </head>
 <body>
-<header class="border-b border-line"><div class="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]"><a class="inline-flex min-h-11 items-center font-serif text-[27px] leading-none font-medium text-ink no-underline" href="${up || './'}">Ayrıca</a><nav aria-label="Ana menü" class="flex gap-1"><a class="btn-text px-2 no-underline" href="${up}#planla">Planla</a><a class="btn-text px-2 no-underline" href="${up}#sss">Sorular</a></nav></div></header>
+<header class="border-b border-line"><div class="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]"><a class="inline-flex min-h-11 items-center font-serif text-[27px] leading-none font-medium text-ink no-underline" href="${up || './'}">Ayrıca</a><nav aria-label="Ana menü" class="flex gap-1"><a class="btn-text px-2 no-underline" href="${up}#planla">Planla</a><a class="btn-text px-2 no-underline" href="${up}#sss">Sorular</a><a class="btn-text px-2 no-underline" href="${up}#giris/musteri">Giriş</a></nav></div></header>
 <main class="wrap py-8 lg:py-12">
 <nav aria-label="İçerik yolu" class="text-sm">${crumbs.map(([t, p]) => p ? `<a class="text-sage underline underline-offset-4" href="${rel(p) || './'}">${t}</a> <span aria-hidden="true">/</span> ` : `<span aria-current="page">${t}</span>`).join('')}</nav>
 <h1 class="mt-5 max-w-[24ch] text-4xl lg:text-[52px]">${m.h1}</h1>

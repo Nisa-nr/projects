@@ -37,6 +37,8 @@ Altın düğmede beyaz yazı 2,9:1 verir ve WCAG AA sınırının (4,5:1) altın
 | Pakete Ekle | Yeşile döner, onay işareti çizilir, bildirim bir sonraki adımı önerir. |
 | Düğün Planım | Masaüstünde sağda, telefonda alt çubukta. Toplam misafir sayısıyla birlikte sayar. |
 | Karşılaştır ve onayla | Seçimler ve favoriler yan yana, en iyi değerler yeşil, teklif formu yanda. |
+| Giriş ve kayıt | Üstte müşteri / işletme sahibi sekmesi. Yazılanlar sekme değişince durur. Hata, ilgili alanın altında çıkar ve odak oraya gider. |
+| Hesap düğmesi | Misafirde "Giriş Yap", girişte baş harf ve ad. Telefonda da menünün dışında, hep görünür. |
 
 ## Erişilebilirlik
 

@@ -26,22 +26,22 @@ globalThis.AY = globalThis.AY || {};
     return {
       path: vendorPath(v), h1: v.name, image: '/' + v.img,
       title: `${v.name}, ${AY.placeName(v.city, v.district)}: Fiyat ve Müsaitlik | Ayrıca`,
-      desc: `${v.desc} ${cap(c.unit)} ${AY.tl(v.price)} fiyattan başlar. ${v.n} yorumda ${v.rating.toLocaleString('tr-TR')} puan.`,
+      desc: `${v.desc} ${cap(c.unit)} ${AY.tl(v.price)} fiyattan başlar. ${v.n ? `${v.n} yorumda ${v.rating.toLocaleString('tr-TR')} puan.` : 'Yeni işletme.'}`,
     };
   };
 
   /* Fotoğraf künyesi: görünen satır ve JSON-LD. CC BY 2.0 fotoğrafçının adını, kaynağı ve lisansı göstermeyi şart koşar. */
   const LICENSE = 'https://creativecommons.org/licenses/by/2.0/', esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const link = (href, t) => `<a class="underline underline-offset-4" href="${esc(href)}" target="_blank" rel="noopener">${esc(t)}</a>`;
-  const creditHtml = v => { const [, by, , src] = AY.CREDITS[v.photo]; return `Temsili fotoğraf: ${link(src, by)}, ${link(LICENSE, 'CC BY 2.0')}`; };
+  const creditHtml = v => { if (!v.photo) return 'Fotoğrafı işletme ekledi.'; const [, by, , src] = AY.CREDITS[v.photo]; return `Temsili fotoğraf: ${link(src, by)}, ${link(LICENSE, 'CC BY 2.0')}`; };
   const creditList = () => Object.entries(AY.CREDITS).map(([id, [, by, title, src]]) => `<li>${id === 'hero' ? 'Kapak' : AY.byId(id)?.name || AY.CREDITS[id][0]}: ${link(src, title)}, ${esc(by)}</li>`).join('\n');
-  const photoLd = v => { const [seen, by, , src] = AY.CREDITS[v.photo]; return { '@type': 'ImageObject', contentUrl: ORIGIN + '/' + v.img, caption: seen, creditText: by, creator: { '@type': 'Person', name: by }, copyrightNotice: by, license: LICENSE, acquireLicensePage: src }; };
+  const photoLd = v => { if (!v.photo) return `${ORIGIN}/img/isletme/${v.id}.webp`; const [seen, by, , src] = AY.CREDITS[v.photo]; return { '@type': 'ImageObject', contentUrl: ORIGIN + '/' + v.img, caption: seen, creditText: by, creator: { '@type': 'Person', name: by }, copyrightNotice: by, license: LICENSE, acquireLicensePage: src }; };
 
   const base = v => ({
     '@id': ORIGIN + vendorPath(v) + '#isletme', name: v.name, url: ORIGIN + vendorPath(v), image: photoLd(v), description: v.desc,
     address: { '@type': 'PostalAddress', addressLocality: v.district === 'Merkez' ? AY.CITIES[v.city].name : v.district, addressRegion: AY.CITIES[v.city].name, addressCountry: 'TR' },
   });
-  const rating = v => ({ aggregateRating: { '@type': 'AggregateRating', ratingValue: v.rating, reviewCount: v.n, bestRating: 5, worstRating: 1 } });
+  const rating = v => v.n && ({ aggregateRating: { '@type': 'AggregateRating', ratingValue: v.rating, reviewCount: v.n, bestRating: 5, worstRating: 1 } });
   const area = v => ({ areaServed: { '@type': 'GeoCircle', geoMidpoint: { '@type': 'GeoCoordinates', latitude: v.lat, longitude: v.lng }, geoRadius: v.maxKm * 1000 } });
 
   const offers = (v, date, st) => AY.PACKS[v.cat].map((p, i) => ({

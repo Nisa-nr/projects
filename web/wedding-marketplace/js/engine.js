@@ -14,10 +14,14 @@ globalThis.AY = globalThis.AY || {};
 
   /* Kimlik, il ve kategori dizinleri: binlerce işletmede arama yalnızca seçilen ilin listesini gezer. */
   const IDS = new Map(), CITY = {};
-  for (const v of AY.VENDORS) {
-    v.id ||= slug(v.name); v.photo ||= v.id; v.img = `img/${v.photo}.webp`; v.did = slug(v.district);
+  const add = v => {
+    v.id ||= slug(v.name); if (!v.img) { v.photo ||= v.id; v.img = `img/${v.photo}.webp`; } v.did = slug(v.district);
     IDS.set(v.id, v); ((CITY[v.city] ||= {})[v.cat] ||= []).push(v);
-  }
+  };
+  AY.VENDORS.forEach(add);
+  /* Kayıt olan işletme listeye sonradan girer, bilgisi değişince yerine yenisi konur. */
+  const dropVendor = id => { const v = IDS.get(id); if (!v) return; IDS.delete(id); for (const l of [CITY[v.city][v.cat], AY.VENDORS]) l.splice(l.indexOf(v), 1); };
+  const setVendor = v => { dropVendor(v.id); AY.VENDORS.push(v); add(v); };
   const byId = id => IDS.get(id), inCity = (city, cat) => CITY[city]?.[cat] || [];
   const district = (city, id) => AY.CITIES[city]?.districts.find(d => d.id === id);
   /* "Bodrum, Muğla"; merkez ilçede "Adıyaman Merkez" */
@@ -26,6 +30,7 @@ globalThis.AY = globalThis.AY || {};
   /* Örnek takvim: aynı tedarikçi ve tarih her zaman aynı durumu verir. */
   const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
   const baseStatus = (v, date) => {
+    if (v.fresh) return 'free'; // yeni işletmenin takvimi boştur
     const d = parse(date), m = d.getMonth(), w = d.getDay(), season = m >= 4 && m <= 8;
     let booked = w === 6 ? 34 : w === 0 || w === 5 ? 24 : 9;
     if (!season) booked *= .5;
@@ -56,8 +61,10 @@ globalThis.AY = globalThis.AY || {};
     return !on.length || (g.all ? on.every(o => v[g.k].includes(o)) : on.some(o => v[g.k].includes(o)));
   });
 
+  /* Puanı olmayan yeni işletme ortalama puanla sıralanır; yoksa hiç görünmezdi. */
+  const rate = v => v.rating || 4.3, rank = v => rate(v) * 10 + Math.log(Math.max(1, v.n));
   const SORT = {
-    onerilen: (a, b) => (a.st === 'hold') - (b.st === 'hold') || b.v.rating * 10 + Math.log(b.v.n) - a.v.rating * 10 - Math.log(a.v.n),
+    onerilen: (a, b) => (a.st === 'hold') - (b.st === 'hold') || rank(b.v) - rank(a.v),
     ucuz: (a, b) => a.v.price - b.v.price,
     pahali: (a, b) => b.v.price - a.v.price,
     puan: (a, b) => b.v.rating - a.v.rating,
@@ -103,7 +110,7 @@ globalThis.AY = globalThis.AY || {};
     const pick = cat => search({ ...q, cat, filters: {}, maxPrice: 0, sort: 'onerilen' }).list.filter(r => r.st === 'free');
     const base = q.venue ? lineTotal(q.venue, venuePkg, q.guests) : 0, pairs = [];
     for (const y of pick('yemek')) for (const m of pick('muzik'))
-      pairs.push({ yemek: y.v, muzik: m.v, sum: base + lineTotal(y.v, 0, q.guests) + lineTotal(m.v, 0, q.guests), score: y.v.rating + m.v.rating });
+      pairs.push({ yemek: y.v, muzik: m.v, sum: base + lineTotal(y.v, 0, q.guests) + lineTotal(m.v, 0, q.guests), score: rate(y.v) + rate(m.v) });
     const fit = pairs.filter(p => !q.budget || p.sum <= q.budget);
     return (fit.length ? fit.sort((a, b) => b.score - a.score || a.sum - b.sum) : pairs.sort((a, b) => a.sum - b.sum))[0] || null;
   };
@@ -116,5 +123,5 @@ globalThis.AY = globalThis.AY || {};
   /* Şehir ve kategoriye göre fiyat aralığı */
   const range = (city, cat) => { const p = inCity(city, cat).map(v => v.price); return { min: Math.min(...p), max: Math.max(...p), n: p.length }; };
 
-  Object.assign(AY, { MONTHS, DAYS, inCity, district, placeName, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, transition, range });
+  Object.assign(AY, { MONTHS, DAYS, inCity, setVendor, dropVendor, district, placeName, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, transition, range });
 }

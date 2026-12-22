@@ -7,6 +7,7 @@ import '../js/credits.js';
 import '../js/samples.js';
 import '../js/engine.js';
 import '../js/seo.js';
+import '../js/account.js';
 const A = globalThis.AY, D = '2027-06-12', Q = { city: 'istanbul', date: D, guests: 200, radius: 40 };
 
 test('tarih adresi ödevdeki biçimdedir', () => {
@@ -103,4 +104,38 @@ test('her fotoğrafın künyesi eksiksizdir ve JSON-LD içinde yer alır', () =>
   assert.deepEqual(Object.keys(A.CREDITS).filter(k => k !== 'hero').sort(), [...new Set(A.VENDORS.map(v => v.photo))].sort());
   for (const [id, c] of Object.entries(A.CREDITS)) { assert.ok(c.length === 4 && c.every(Boolean), id); assert.match(c[3], /^https:\/\/www\.flickr\.com\/photos\//); assert.ok(readFileSync(new URL(`../img/${id}.webp`, import.meta.url)).length > 5000); }
   const v = A.byId('erguvan-yali'), i = A.entity(v, '2027-06-12', 'free').image; assert.equal(i.creditText, A.CREDITS[v.photo][1]); assert.ok(i.license && i.acquireLicensePage && i.contentUrl.endsWith(v.img));
+});
+
+/* ---- hesaplar ---- */
+const BIZ = { title: 'Nar Bahçesi', cat: 'salon', city: 'bursa', district: 'nilufer', min: '50', max: '300', price: '150000', open: true, f: { style: ['Bohem'], space: ['Dış mekan'], perks: ['Otopark'] } };
+const isField = f => e => e.field === f;
+test('müşteri kayıt olur ve giriş yapar, parola veya özeti dışarı verilmez', async () => {
+  const id = await A.acc.register({ role: 'musteri', name: ' Deneme  Kişi ', email: ' Kisi@Ornek.test ', pass: 'uzun-parola' });
+  assert.deepEqual(A.acc.get(id), { id, role: 'musteri', name: 'Deneme Kişi', email: 'kisi@ornek.test', sup: undefined, biz: undefined });
+  assert.equal(await A.acc.login({ role: 'musteri', email: 'KISI@ornek.test', pass: 'uzun-parola' }), id);
+  await assert.rejects(A.acc.login({ role: 'musteri', email: 'kisi@ornek.test', pass: 'yanlis-parola' }), isField('pass'));
+  await assert.rejects(A.acc.login({ role: 'isletme', email: 'kisi@ornek.test', pass: 'uzun-parola' }), isField('role'));
+  A.acc.remove(id); await assert.rejects(A.acc.login({ role: 'musteri', email: 'kisi@ornek.test', pass: 'uzun-parola' }), isField('pass'));
+});
+test('kayıtsız e-posta ile yanlış parola aynı hatayı verir', async () => {
+  const id = await A.acc.register({ role: 'musteri', name: 'Biri', email: 'var@ornek.test', pass: 'uzun-parola' }), msg = email => A.acc.login({ role: 'musteri', email, pass: 'yanlis-parola' }).catch(e => e.message);
+  assert.equal(await msg('var@ornek.test'), await msg('yok@ornek.test')); A.acc.remove(id);
+});
+test('eksik veya geçersiz kayıt alanı reddedilir', async () => {
+  const ok = { role: 'musteri', name: 'Biri', email: 'biri@ornek.test', pass: 'uzun-parola' }, id = await A.acc.register(ok);
+  for (const [f, x] of [['name', { name: ' ' }], ['email', { email: 'biri@' }], ['email', {}], ['pass', { email: 'b@ornek.test', pass: '1234567' }]]) await assert.rejects(A.acc.register({ ...ok, ...x }), isField(f), f);
+  for (const [f, x] of [['title', { title: '' }], ['district', { district: 'kadikoy' }], ['max', { max: '40' }], ['price', { price: '' }], ['style', { f: { space: ['Dış mekan'] } }], ['open', { open: false }]]) await assert.rejects(A.acc.register({ ...ok, role: 'isletme', biz: { ...BIZ, ...x } }), isField(f), f);
+  A.acc.remove(id);
+});
+test('kayıt olan işletme aramada çıkar, bilgisi değişince yenilenir, silinince kalkar', async () => {
+  const n = A.VENDORS.length, id = await A.acc.register({ role: 'isletme', name: 'Yetkili', email: 'isletme@ornek.test', pass: 'uzun-parola', biz: BIZ }), sup = A.acc.get(id).sup;
+  const found = city => A.search({ cat: 'salon', city, district: city === 'bursa' ? 'nilufer' : 'cankaya', date: '2027-06-12', guests: 200, radius: 40, filters: {}, sort: 'onerilen' }).list.find(r => r.v.id === sup);
+  const v = found('bursa').v; assert.equal(found('bursa').st, 'free'); assert.equal(v.verified, false); assert.equal(A.entity(v).aggregateRating, undefined); assert.match(A.vendorMeta(v).desc, /Yeni işletme/);
+  A.acc.update(id, { name: 'Yetkili', email: 'isletme@ornek.test', biz: { ...BIZ, city: 'ankara', district: 'cankaya' } }); assert.equal(found('bursa'), undefined); assert.ok(found('ankara')); assert.equal(A.acc.ownerOf(sup), id);
+  A.acc.remove(id); assert.equal(A.byId(sup), undefined); assert.equal(found('ankara'), undefined); assert.equal(A.VENDORS.length, n);
+});
+test('işletme metni HTML etiketi veya nitelik açamaz, örnek işletmenin kimliğini alamaz', () => {
+  const v = A.acc.vendorOf({ ...BIZ, title: '<img src=x onerror="a()">', desc: "'><script>" }); assert.doesNotMatch(v.name + v.desc, /[<>"'`]/);
+  const first = A.VENDORS.find(x => x.cat === 'salon' && x.city === 'bursa'); assert.equal(A.byId(A.acc.vendorOf({ ...BIZ, title: first.name, district: first.did }).id), undefined);
+  assert.equal(A.acc.vendorOf({ ...BIZ, img: 'https://ornek.test/a.webp' }).img, undefined);
 });

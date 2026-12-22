@@ -16,9 +16,22 @@ HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda
 1. Arama çubuğunda **Tarih** alanını açın; günlerin altındaki müsait salon sayılarını gösterin. **İl** alanına "bodrum" yazın: ilçe adıyla da bulunduğunu gösterin. Kişi sayısını seçip **Müsaitleri Bul** düğmesine basın.
 2. Bir salonda **Pakete Ekle** düğmesine basın, sonra **Düğün Planım** içinde **Salona en uygun ikiliyi bul** ile yemeği ve müziği tamamlayın.
 3. Misafir sayısını artı düğmesiyle değiştirip toplamı izleyin. 400 yapınca kapasite uyarısı çıkar, onay düğmesi kapanır.
-4. Bir iki karta kalp verin, **Teklifleri Karşılaştır & Onayla** ile yan yana bakın ve teklif isteyin.
-5. **Tedarikçi** bölümünde isteği teyit edin, **Tekliflerim** bölümünde kabul edin. Tarih aramadan düşer.
-6. **SEO** bölümünde o sayfanın başlığını ve JSON-LD çıktısını gösterin.
+4. Bir iki karta kalp verin, **Teklifleri Karşılaştır & Onayla** ile yan yana bakın. Teklif istemek için hesap gerekir: **Kayıt Ol** ile müşteri hesabı açın, plan yerinde kalır. İsteği gönderin.
+5. **Tekliflerim** içinde **İşletme olarak yanıtla** düğmesiyle karşı tarafa geçin, isteği teyit edin, üstteki düğmeyle müşteriye dönüp kabul edin. Tarih aramadan düşer.
+6. Çıkış yapıp **İşletmeler** bölümünden bir işletme kaydı açın. İşletme o ilçenin aramasında "Yeni" etiketiyle hemen görünür; panelden bir günü dolu yapınca o tarihte kaybolur.
+7. **SEO** bölümünde o sayfanın başlığını ve JSON-LD çıktısını gösterin.
+
+## Hesaplar
+
+| | Müşteri | İşletme sahibi |
+|---|---|---|
+| Kayıtta istenen | Ad, e-posta, parola | Yetkili adı, işletme bilgileri, e-posta, parola |
+| Girişsiz yapabildiği | Arama, plan, karşılaştırma | Tanıtım sayfası |
+| Girişle açılan | Teklif isteme, Tekliflerim, kayıtlı plan | Kendi takvimi, gelen istekler, ilan bilgileri |
+
+Kayıt olmadan denemek için giriş sayfasında **Örnek müşteriyle dene** ve **Örnek işletmeyle dene** düğmeleri var.
+
+Hesaplar yalnızca kullanılan tarayıcıda durur; başka cihazdan girilemez, tarayıcı verisi silinince kaybolur. Parola düz metin saklanmaz (tuzlu PBKDF2 özeti), yine de gerçek bir parola kullanmayın. E-posta doğrulama ve parola sıfırlama sunucu ister, prototipte yoktur; tasarımı [şartnamede](docs/SARTNAME.md#11-hesaplar-ve-giriş).
 
 ## Belgeler
 
@@ -36,6 +49,7 @@ HTML, JavaScript ve Tailwind CSS 4 ile yazıldı. Derlenmiş `styles.css` depoda
 | `js/credits.js` | Fotoğraf künyeleri ve alt metinleri |
 | `js/engine.js` | Müsaitlik, mesafe, bütçe, çakışma, eşleştirme |
 | `js/seo.js` | Meta etiketleri ve JSON-LD |
+| `js/account.js` | Kayıt, giriş, işletme formunu ilana çevirme |
 | `js/app.js` | Arayüz |
 | `src/app.css` | Tasarım kaynağı; renk ve yazı tipi değerleri burada |
 | `styles.css` | Derlenmiş CSS, elle düzenlenmez |

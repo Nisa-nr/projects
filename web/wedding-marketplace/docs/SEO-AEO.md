@@ -26,6 +26,8 @@ Kural tek cümle: arama motoruna ve yapay zekâya gösterilen her bilgi, kullan�
 - **İlçe için ayrı adres açılmaz.** 973 ilçe × 3 kategori, çoğu iki üç işletmeli 2.919 sayfa eder. İlçe, `?ilce=` parametresidir ve `canonical` ana sayfayı gösterir. Bir ilçede gerçek işletme sayısı 10'u geçince `/mekanlar/{il}/{ilce}/` açılır.
 - 81 il sayfasına bağlantıyı `/iller/` verir. Alt bilgiye 243 bağlantı konmaz.
 - Geçmiş tarih sayfası, il sayfasına 301 ile yönlenir.
+- `/giris/`, `/kayit/`, `/hesap/` ve `/panel/` dizine açılmaz (`noindex`). İşletme sahiplerinin aradığı `/isletmeler/` açılır.
+- Yeni işletmenin puanı ve yorumu yoktur; JSON-LD içinde `aggregateRating` hiç yazılmaz.
 
 ## 3. Anahtar kelime ve sayfa eşleşmesi
 

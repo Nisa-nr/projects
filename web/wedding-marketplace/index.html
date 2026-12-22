@@ -140,15 +140,17 @@
 <header class="sticky top-0 z-40 border-b border-line/70 bg-ivory/95 backdrop-blur-md">
   <div class="wrap flex h-16 items-center gap-4 lg:h-[72px]">
     <a class="inline-flex min-h-11 items-center font-serif text-[27px] leading-none font-medium text-ink no-underline" href="#planla">Ayrıca</a>
-    <button id="mini" data-act="top" class="mx-auto hidden min-[1400px]:absolute min-[1400px]:left-1/2 min-[1400px]:-translate-x-1/2 min-h-12 items-center gap-3 rounded-full border border-line bg-white pr-1.5 pl-5 text-[15px] font-semibold text-ink shadow-sm transition hover:shadow-md"></button>
-    <button class="round ml-auto lg:hidden" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
-    <nav id="nav" aria-label="Ana menü" class="absolute inset-x-0 top-full hidden border-b border-line bg-ivory px-4 pb-4 shadow-md lg:static lg:ml-auto lg:flex lg:gap-1 lg:border-0 lg:p-0 lg:shadow-none">
+    <button id="mini" data-act="top" class="mx-auto hidden min-h-12 items-center gap-3 rounded-full border border-line bg-white pr-1.5 pl-5 text-[15px] font-semibold text-ink shadow-sm transition hover:shadow-md"></button>
+    <button class="round order-last lg:hidden" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <nav id="nav" aria-label="Ana menü" class="absolute inset-x-0 top-full hidden border-b border-line bg-ivory px-4 pb-4 shadow-md lg:static lg:ml-auto lg:flex lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
       <a href="#planla">Planla</a>
-      <a href="#karsilastir">Karşılaştır <b id="nCmp"></b></a>
-      <a href="#teklifler">Tekliflerim <b id="nReq"></b></a>
-      <a href="#tedarikci">Tedarikçi</a>
+      <a href="#karsilastir" data-for="misafir musteri">Karşılaştır <b id="nCmp"></b></a>
+      <a href="#teklifler" data-for="misafir musteri">Tekliflerim <b id="nReq"></b></a>
+      <a href="#tedarikci" data-for="misafir">İşletmeler</a>
+      <a href="#tedarikci" data-for="isletme" hidden>Panelim <b id="nSup"></b></a>
       <a href="#seo-aeo">SEO</a>
     </nav>
+    <div id="acct" class="ml-auto lg:ml-1"></div>
   </div>
 </header>
 
@@ -236,14 +238,18 @@
 
 <div class="view wrap py-10 lg:py-14" id="v-karsilastir" hidden><h1 class="text-4xl lg:text-5xl">Teklifleri karşılaştır ve onayla</h1><div id="cmp"></div></div>
 <div class="view wrap py-10 lg:py-14" id="v-teklifler" hidden><h1 class="text-4xl lg:text-5xl">Tekliflerim</h1><div id="reqs"></div></div>
-<div class="view wrap py-10 lg:py-14" id="v-tedarikci" hidden><h1 class="text-4xl lg:text-5xl">Tedarikçi takvimi</h1><div id="sup"></div></div>
+<div class="view wrap py-10 lg:py-14" id="v-tedarikci" hidden><h1 class="text-4xl lg:text-5xl" id="supH">İşletme paneli</h1><div id="sup"></div></div>
 <div class="view wrap py-10 lg:py-14" id="v-seo-aeo" hidden><h1 class="text-4xl lg:text-5xl">Arama motoru bu sayfayı nasıl görüyor?</h1><div id="seo"></div></div>
+<div class="view wrap py-6 lg:py-14" id="v-giris" hidden></div>
+<div class="view wrap py-6 lg:py-14" id="v-kayit" hidden></div>
+<div class="view wrap py-10 lg:py-14" id="v-hesap" hidden></div>
 </main>
 
 <footer class="bg-sage-deep text-ivory">
   <div class="wrap grid gap-5 py-12">
     <p class="font-serif text-2xl text-white">Ayrıca</p>
     <p class="max-w-[68ch]">Düğün salonu, yemek ve müziği ayrı ayrı planlama platformu. Üniversite projesi olarak hazırlanmış bir prototiptir. İşletmeler ve yorumlar kurgudur, gerçek mesaj gönderilmez.</p>
+    <p><a class="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" href="#kayit/isletme">İşletmeni ekle</a></p>
     <nav aria-label="Şehir sayfaları" class="flex flex-wrap gap-x-6 not-has-[a]:hidden">
 <!-- links:start --><!-- links:end -->
     </nav>
@@ -409,6 +415,7 @@
 <script src="js/samples.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/seo.js"></script>
+<script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
