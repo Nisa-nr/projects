@@ -2,14 +2,15 @@
 
 A marketplace for couples who want to pick their wedding venue, catering and music separately instead of buying an all-inclusive package. Enter a date, a province, a district and a guest count; the site lists only the vendors free that day, adds up the total in one cart and sends a single quote request to all of them.
 
-Built with plain HTML, JavaScript and Tailwind CSS 4. The compiled stylesheet is committed, so the site runs without installing anything.
+Built with plain HTML, JavaScript and Tailwind CSS 4, a small Node.js API and a SQLite database. There are no runtime dependencies to install.
 
 > The interface and documentation are in Turkish. A Turkish version of this README, with a five-minute demo script, is in [README.tr.md](README.tr.md).
 
 ## Quick start
 
-- **Quick look:** open `index.html` in a browser.
-- **With the static SEO pages:** `npm start` (Node.js 20 or newer), then open http://localhost:4173.
+- **With the database:** `npm start` (Node.js 22.13 or newer), then open http://localhost:4173. The database is created and seeded on the first run.
+- **Quick look:** open `index.html` in a browser. It works without a server and keeps its data in that browser.
+- **Inspecting the tables:** `npm run db`, or open `db/ayrica.db` in DB Browser for SQLite. `npm run db:reset` starts over.
 - **Tests:** `npm test`
 - **Changing the styles:** edit `src/app.css` or the classes in the markup, then `npm install` once and `npm run css`.
 
@@ -20,7 +21,8 @@ Built with plain HTML, JavaScript and Tailwind CSS 4. The compiled stylesheet is
 - **Radius matching:** once a venue is chosen, caterers and bands are filtered by distance to it and by their own service area.
 - **"My wedding plan" panel:** venue + per-person catering × guests + music, with packages, an optional budget target and conflict warnings.
 - **Comparison and bulk quotes:** favourites and selections sit side by side, and one form asks all of them for a quote.
-- **Accounts for couples and vendors:** separate sign-up and login. Couples plan as guests and need an account only to request quotes; a vendor who signs up appears in search right away. Accounts live in the browser only: passwords are stored as salted PBKDF2 hashes, repeated failures are slowed down and idle sessions end after two hours. There is no server, so this is a demonstration and not real security; do not use a real password. One-click sample accounts are included.
+- **Accounts for couples and vendors:** separate sign-up and login. Couples plan as guests and need an account only to request quotes; a vendor who signs up appears in search right away. Passwords are stored as salted scrypt hashes, repeated failures are slowed down and idle sessions end after two hours. One-click sample accounts are included. This is a school project served over plain HTTP on your own machine, so do not use a real password.
+- **SQLite database:** 15 tables hold provinces, vendors, accounts, plans, quote requests and calendars. Constraints keep a date from being sold twice, every endpoint checks who is asking, and the SQL search is tested against the in-browser engine.
 - **Vendor panel:** each vendor sees only their own colour-coded calendar and inbox. Confirming a request places a hold; accepting it books the date.
 - **Accessible by design:** colour pairs are tested against WCAG AA, everything works from the keyboard, and motion respects the system setting.
 - **Works across devices:** checked at 19 screen sizes from 280 to 2560 px, portrait and landscape, and in Chromium, Firefox and WebKit. Oldest supported versions: Safari/iOS 16.4, Chrome/Edge 111, Firefox 128.
@@ -28,6 +30,7 @@ Built with plain HTML, JavaScript and Tailwind CSS 4. The compiled stylesheet is
 
 ## Documentation (Turkish)
 
+- [Database](docs/VERITABANI.md)
 - [Technical specification](docs/SARTNAME.md)
 - [SEO and AEO strategy](docs/SEO-AEO.md)
 - [Design system](docs/TASARIM.md)

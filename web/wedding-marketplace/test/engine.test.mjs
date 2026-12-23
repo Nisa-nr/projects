@@ -7,6 +7,7 @@ import '../js/credits.js';
 import '../js/samples.js';
 import '../js/engine.js';
 import '../js/seo.js';
+import '../js/rules.js';
 import '../js/account.js';
 const A = globalThis.AY, D = '2027-06-12', Q = { city: 'istanbul', date: D, guests: 200, radius: 40 };
 

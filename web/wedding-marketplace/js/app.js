@@ -5,7 +5,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), low = s => s.toLocaleLowerCase('tr');
   const n1 = x => x.toLocaleString('tr-TR', { minimumFractionDigits: 1 }), num = (n, c = '') => `<span class="num ${c}">${A.tl(n)}</span>`;
   const ico = (n, c = '') => `<svg class="ico ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-  const today = A.iso(new Date()), KEY = 'ayrica-v2', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const today = A.iso(new Date()), KEY = A.db ? 'ayrica-sunucu' : 'ayrica-v2', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ST = { free: 'Müsait', hold: 'Opsiyonlu', booked: 'Dolu' };
   const RQ = { bekliyor: ['Yanıt bekliyor', 'hold'], teyit: ['Teyit edildi', 'free'], red: ['Dolu', 'booked'], kabul: ['Rezerve', 'free'], serbest: ['Serbest bırakıldı', 'booked'] };
 
@@ -77,19 +77,33 @@
   /* Başka sekmede yapılan giriş, çıkış, silme ve yanıtlar her işlemden önce alınır; yoksa bu sekme eski oturumu geri yazardı.
      Arama ve plan sekmeye özgü kalır. Hesap değiştiyse true döner ve bekleyen tıklama uygulanmaz. */
   const pull = () => {
-    const was = S.me, fresh = A.acc.sync(); let x = saved, late = false; if (!shut) try { x = localStorage.getItem(KEY); } catch { /* okunamadı */ }
+    if (A.db) return pullDb(); const was = S.me, fresh = A.acc.sync(); let x = saved, late = false; if (!shut) try { x = localStorage.getItem(KEY); } catch { /* okunamadı */ }
     if (x !== saved) { saved = x; const n = tidy(parse(x)); if (n.me !== S.me) S = n; else for (const k of ['reqs', 'ov', 'plans', 'back']) S[k] = n[k]; S.till = Math.max(S.till, n.till); }
     if (fresh) { cards.clear(); purge(); }
     lapse(); if (S.me && (!me() || (late = Date.now() > S.till))) sign('');
-    if (S.me === was) return false;
-    wipeForms(); dlg = pop = null; sheet = false; toast(late ? 'Uzun süre işlem yapılmadığı için oturumun kapandı' : S.me ? `${me().name} hesabı başka sekmede açıldı` : 'Oturumun başka sekmede kapandı'); return true;
+    if (S.me === was) return false; return moved(late);
   };
-  const stamp = () => { if (S.me && S.till < Date.now() + IDLE - 6e4) S.till = Date.now() + IDLE; };
+  const moved = late => { wipeForms(); dlg = pop = null; sheet = false; toast(S.me ? `${me().name} hesabı başka sekmede açıldı` : A.db ? 'Oturumun kapandı' : late ? 'Uzun süre işlem yapılmadığı için oturumun kapandı' : 'Oturumun başka sekmede kapandı'); return true; };
+  /* Sunucu kipi: istek, takvim, hesap ve kayıtlı plan sunucudan geldiği gibi alınır; arama ve plan sekmeye özgü kalır. */
+  let lively = false, sent = '', planT = 0;
+  const pullDb = () => {
+    const x = A.db.take(), was = S.me, id = x?.me?.id || ''; if (!x) return false;
+    cards.clear(); S.ov = x.ov; S.reqs = x.reqs.flatMap(r => tidyReq({ ...r, at: when(r.at) })); S.plans = x.plan ? { [id]: x.plan } : {};
+    if (id !== was) { clearTimeout(planT); sent = x.plan ? JSON.stringify(tidyPlan(x.plan)) : ''; sign(id); } S.back = x.back?.id || ''; purge(); return id !== was && !!was && !busy ? moved() : false;
+  };
+  const pushPlan = async () => { clearTimeout(planT); const p = role() === 'musteri' ? JSON.stringify(tidyPlan(S)) : sent; if (p === sent) return; sent = p; try { await A.db.call('PUT', 'me/plan', JSON.parse(p), S.me, { keepalive: true }); } catch { sent = ''; /* sonraki değişiklikte yeniden denenir */ } };
+  /* Sunucuya sorulan işlem: önce kayıtlı plan yetiştirilir, yanıt gelince ekran son durumla çizilir. */
+  const waiting = [], remote = async (method, path, body, then) => { // body işlev ise sırası gelince hesaplanır: art arda dokunulan günler kaybolmaz, çift tıklanan düğme ikinci kez gönderilmez
+    if (busy) { if (typeof body === 'function') waiting.push([method, path, body, then]); return; } busy = true; let x, e; try { await pushPlan(); x = await A.db.call(method, path, typeof body === 'function' ? body() : body, S.me); } catch (err) { e = err; }
+    const same = S.me; pullDb(); busy = false; if (e) { if (S.me !== same) moved(); else toast(e.message); } else { if (x.msg) toast(x.msg); then?.(x); } render(); if (waiting.length) if (e) waiting.length = 0; else remote(...waiting.shift());
+  };
+  const stamp = () => { lively = true; if (S.me && S.till < Date.now() + IDLE - 6e4) S.till = Date.now() + IDLE; };
 
   const query = (cat = S.cat) => ({ cat, city: S.city, district: S.district, date: S.date, guests: S.guests, radius: S.radius, venue: S.cart.salon && A.byId(S.cart.salon.id).city === S.city ? A.byId(S.cart.salon.id) : null, filters: S.filters[cat], maxPrice: S.maxPrice[cat], holds: S.holds, verified: S.verified, sort: S.sort, ov: S.ov, budget: S.budget });
   const plainQ = (cat, x) => ({ ...query(cat), filters: {}, maxPrice: 0, verified: false, holds: true, ...x });
   const freeCount = (cat, x) => A.search(plainQ(cat, x)).list.filter(r => r.st === 'free').length;
-  const save = () => { const x = JSON.stringify(S); if (shut || x === saved) return; try { localStorage.setItem(KEY, saved = x); } catch { shut = true; /* yer kalmadı */ } };
+  const when = t => new Date(t).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+  const save = () => { if (A.db) { clearTimeout(planT); planT = setTimeout(pushPlan, 600); } const x = JSON.stringify(A.db ? { ...S, reqs: [], ov: {}, plans: {} } : S); if (shut || x === saved) return; try { localStorage.setItem(KEY, saved = x); } catch { shut = true; /* yer kalmadı */ } };
   const hush = () => $('toast').classList.add('opacity-0', 'pointer-events-none');
   let tt; const toast = (m, act) => {
     const t = $('toast'); t.innerHTML = `<span class="py-2">${esc(m)}</span>${act ? `<button class="min-h-11 flex-none font-semibold text-gold-soft underline underline-offset-4" data-act="${act[1]}" data-v="${act[2]}">${esc(act[0])}</button>` : ''}`;
@@ -238,7 +252,7 @@
         <div class="mt-4 flex items-center justify-between gap-3 border-b border-line pb-3"><p class="min-w-0"><span class="text-sm">Gönderen</span><b class="block truncate">${esc(u.name)}</b><span class="block truncate text-[15px]">${esc(u.email)}</span></p>${u.demo ? '' : '<a class="btn-text flex-none" href="#hesap">Değiştir</a>'}</div>
         <label class="label mt-4">Notun (isteğe bağlı) <textarea id="qt" class="field min-h-24 py-3" maxlength="500">${esc(f.t || '')}</textarea></label>
         <label class="check mt-3"><input type="checkbox" id="qk" required ${ok ? 'checked' : ''}><span class="text-sm">Adımın ve e-postamın yalnızca seçtiğim işletmelerle paylaşılmasını kabul ediyorum</span></label>
-        <button class="btn mt-4 w-full" ${!t.count || cf.some(k => k.block) ? 'disabled' : ''}>Onayla &amp; Teklif İste</button><p class="mt-3 text-sm">Şimdi ödeme yok. Prototipte e-posta gönderilmez, istek işletmenin bu tarayıcıdaki paneline düşer.</p>`;
+        <button class="btn mt-4 w-full" ${!t.count || cf.some(k => k.block) ? 'disabled' : ''}>Onayla &amp; Teklif İste</button><p class="mt-3 text-sm">Şimdi ödeme yok. Prototipte e-posta gönderilmez, istek işletmenin ${A.db ? '' : 'bu tarayıcıdaki '}paneline düşer.</p>`;
   };
   const compare = () => {
     const ven = query().venue, t = A.total(S.cart, S.guests), cf = warns(), ex = extras();
@@ -290,7 +304,7 @@
     const v = A.byId(u.sup), m = S.month || S.date.slice(0, 7), n = { free: 0, hold: 0, booked: 0 }; month(m, '', d => n[A.status(v, d, S.ov)]++);
     const can = r => A.transition(A.status(v, r.date, S.ov), 'hold'), box = inbox(u).flatMap(r => r.items.filter(i => i.id === v.id).map(i => ({ r, i }))), back = acc(S.back);
     const others = u.demo ? [...new Set(inbox(u).flatMap(r => r.items.filter(i => i.st === 'bekliyor' && i.id !== v.id && !A.acc.ownerOf(i.id)).map(i => i.id)))] : [];
-    $('sup').innerHTML = `${u.demo ? `<div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-hold-bg px-5 py-3 text-hold"><p>Örnek işletme hesabındasın. Yanıtların bu tarayıcıda gerçek gibi işler.</p>${back ? `<button class="btn-line" data-act="back">${esc(back.name)} hesabına dön</button>` : ''}</div>` : ''}
+    $('sup').innerHTML = `${u.demo ? `<div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-hold-bg px-5 py-3 text-hold"><p>Örnek işletme hesabındasın. Yanıtların ${A.db ? '' : 'bu tarayıcıda '}gerçek gibi işler.</p>${back ? `<button class="btn-line" data-act="back">${esc(back.name)} hesabına dön</button>` : ''}</div>` : ''}
       <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">${thumb(v, 'size-20')}<div class="min-w-0 flex-1"><h2 class="text-[28px]">${v.name}</h2><p>${A.placeName(v.city, v.district)}. ${v.verified ? 'Doğrulanmış işletme' : 'Doğrulama bekliyor'}</p></div><div class="flex flex-wrap gap-3"><button class="btn-line" data-act="seen">Aramada gör</button>${u.demo ? '' : '<a class="btn-line" href="#hesap">Bilgileri düzenle</a>'}</div></div>
       <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]"><div class="panel p-5 sm:p-8"><h2 class="text-2xl">Takvimin</h2><p class="mt-1 mb-6">Bir güne dokun: müsait, opsiyonlu, dolu sırasıyla değişir. Aramaya hemen yansır.</p>
       ${mNav(m, 's')}${vendorCal(v, m, 'cycle', true)}</div><div>
@@ -339,7 +353,7 @@
         ${inp(d, 'email', 'E-posta', 'type="email" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"')}${up ? passIn('pass', 'Parola' + soft(`en az ${A.acc.MIN} karakter`), 'new-password', `required minlength="${A.acc.MIN}"`) : passIn('pass', 'Parola', 'current-password')}
         <button class="btn mt-1 w-full">${up ? firm ? 'İşletmemi Kaydet' : 'Kayıt Ol' : 'Giriş Yap'}</button></form>
       <p class="mt-4">${up ? 'Hesabın var mı?' : 'Hesabın yok mu?'} <a class="btn-text" href="#${up ? 'giris' : 'kayit'}/${r}">${up ? 'Giriş yap' : 'Kayıt ol'}</a></p>
-      <div class="mt-4 border-t border-line pt-4"><button class="btn-line w-full" data-act="demo" data-v="${firm ? 'ornek:cinaralti-bahce' : 'ornek'}">Örnek ${firm ? 'işletmeyle' : 'müşteriyle'} dene</button><p class="mt-4 text-sm">Bu bir okul projesi. Hesabın yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez. Başka sitelerde kullandığın parolayı yazma.</p></div></div></div>`; fill();
+      <div class="mt-4 border-t border-line pt-4"><button class="btn-line w-full" data-act="demo" data-v="${firm ? 'ornek:cinaralti-bahce' : 'ornek'}">Örnek ${firm ? 'işletmeyle' : 'müşteriyle'} dene</button><p class="mt-4 text-sm">Bu bir okul projesi. Hesabın yalnızca ${A.db ? 'sitenin çalıştığı bilgisayardaki veritabanında' : 'bu tarayıcıda'} saklanır, hiçbir yere gönderilmez. Başka sitelerde kullandığın parolayı yazma.</p></div></div></div>`; fill();
   };
   const account = () => {
     const u = me(); if (!u) { $('v-hesap').innerHTML = `<h1 class="text-4xl lg:text-5xl">Hesabım</h1>${gate('Hesabını görmek için giriş yap', 'Hesabın yoksa bir dakikada açabilirsin.')}`; return; }
@@ -359,11 +373,11 @@
   const sendAuth = async f => {
     if (busy) return; sync(f); const k = f.dataset.draft, d = D[k], id = S.me, btn = f.querySelector('button:not([data-act])'); busy = true; btn.disabled = true; err = null;
     try {
-      if (k === 'giris' || k === 'kayit') { const { name, email, pass, ...biz } = d, u = await A.acc[k === 'kayit' ? 'register' : 'login']({ role: route()[1], name, email, pass, biz }); busy = false; pull(); sign(u); landing(u); return; }
-      if (k === 'hesap') { const { name, ...biz } = d, sup = firm(); A.acc.update(id, { name, biz }); if (sup) { cards.delete(sup); purge(); } wipeForms(); toast('Bilgilerin kaydedildi'); }
-      if (k === 'giz') { await A.acc.secure(id, d); toast(d.fresh ? 'Parolan değişti' : 'E-postan güncellendi'); delete D.giz; f.remove(); }
+      if (k === 'giris' || k === 'kayit') { const { name, email, pass, ...biz } = d, u = await A.acc[k === 'kayit' ? 'register' : 'login']({ role: route()[1], name, email, pass, biz }); if (A.db) pull(); busy = false; if (!A.db) { pull(); sign(u); } landing(u); return; }
+      if (k === 'hesap') { const { name, ...biz } = d, sup = firm(); await A.acc.update(id, { name, biz }); if (A.db) pull(); else if (sup) { cards.delete(sup); purge(); } wipeForms(); toast('Bilgilerin kaydedildi'); }
+      if (k === 'giz') { await A.acc.secure(id, d); if (A.db) pull(); toast(d.fresh ? 'Parolan değişti' : 'E-postan güncellendi'); delete D.giz; f.remove(); }
       if (k === 'sil') {
-        const sup = firm(), gone = q => q.by === id; await A.acc.remove(id, d.gone); if (S.me === id) sign(''); delete S.plans[id]; if (sup) { delete S.ov[sup]; cards.delete(sup); }
+        const sup = firm(), gone = q => q.by === id; await A.acc.remove(id, d.gone); if (A.db) pull(); if (S.me === id) sign(''); delete S.plans[id]; if (sup) { delete S.ov[sup]; cards.delete(sup); }
         for (const q of S.reqs.filter(gone)) for (const i of q.items) if (i.st === 'teyit' && A.byId(i.id)) free(i.id, q.date); S.reqs = S.reqs.filter(q => !gone(q)); // ayırdığı günler açılır
         purge(); wipeForms(); busy = false; toast('Hesabın silindi'); if (view() === 'planla') render(); else location.hash = 'planla'; return;
       }
@@ -506,7 +520,7 @@
     other: () => { err = null; location.hash = `giris/${route()[1] === 'isletme' ? 'musteri' : 'isletme'}`; return 1; },
     erase: x => { sure = x === '1'; err = null; delete D.sil; $('silf')?.remove(); render(); if (sure) $('d-gone').focus(); return 1; },
     seen: () => { const v = A.byId(firm()); if (!v) return; go(v.city, v.did); S.cat = v.cat; S.filters[v.cat] = {}; S.maxPrice = {}; S.verified = false; S.guests = Math.max(v.min, Math.min(v.max, S.guests)); goList(); },
-    resetcal: () => { delete S.ov[firm()]; },
+    resetcal: () => { const id = firm(), days = S.reqs.filter(r => r.items.some(i => i.id === id && (i.st === 'teyit' || i.st === 'kabul'))).map(r => r.date), old = Object.entries(S.ov[id] || {}).filter(([d]) => days.includes(d)); delete S.ov[id]; if (old.length) S.ov[id] = Object.fromEntries(old); toast('Takvim başa döndü'); }, // isteklere ayrılmış günler kalır
     gosup: id => { // sunumda karşı tarafı göstermek için: örnek işletmenin hesabına geçer, müşteriye tek düğmeyle dönülür
       if (A.acc.ownerOf(id)) { toast('Bu işletmenin kendi hesabı var. Yanıtlamak için o hesapla giriş yap.', ['Giriş yap', 'out', 'giris/isletme']); return; }
       const back = role() === 'musteri' ? S.me : S.back; sign('ornek:' + id); S.back = back; const r = S.reqs.find(x => x.items.some(i => i.id === id && i.st === 'bekliyor')); if (r) S.month = r.date.slice(0, 7); if (view() !== 'tedarikci') location.hash = 'tedarikci';
@@ -523,6 +537,19 @@
     delreq: rid => { const r = owned().find(x => x.id === rid); if (!r) return; for (const i of r.items) if (i.st === 'teyit') free(i.id, r.date); S.reqs = S.reqs.filter(x => x !== r); toast('İstek silindi'); },
     copyld: () => copy(ldCopy), copymeta: () => copy(metaCopy),
   };
+  /* Sunucu kipinde paylaşılan kayıtları değiştiren düğmeler API'ye gider, gerisi aynıdır. */
+  if (A.db) {
+    const ask = fn => (...a) => { fn(...a); return 1; }, hop = to => () => { wipeForms(); location.hash = to; };
+    Object.assign(ACT, {
+      cycle: ask(day => { const id = firm(); if (id && day >= today) remote('PUT', 'vendor/calendar', () => ({ day, status: { free: 'hold', hold: 'booked', booked: 'free' }[A.status(A.byId(id), day, S.ov)] })); }), resetcal: ask(() => remote('DELETE', 'vendor/calendar')),
+      yes: ask(rid => remote('POST', `vendor/requests/${rid}/answer`, { yes: true })), no: ask(rid => remote('POST', `vendor/requests/${rid}/answer`, { yes: false })),
+      accept: ask(rid => { const r = owned().find(q => q.id === rid); remote('POST', `requests/${rid}/accept`, {}, x => { if (x.done && r?.date === S.date) S.cart = {}; }); }), delreq: ask(rid => remote('DELETE', `requests/${rid}`)),
+      demo: ask(id => remote('POST', 'auth/demo', id === 'ornek' ? {} : { vendor: id.slice(6) }, () => landing(S.me))), back: ask(() => remote('POST', 'auth/back', {}, () => { hop('teklifler')(); toast(`${me().name} hesabına döndün`); })),
+      out: ask(to => { const r = role(); remote('POST', 'auth/logout', {}, () => { hop(to || 'planla')(); toast(r === 'musteri' ? 'Çıkış yaptın. Planın hesabında kayıtlı.' : 'Çıkış yaptın'); }); }),
+      gosup: ask(id => A.acc.ownerOf(id) ? toast('Bu işletmenin kendi hesabı var. Yanıtlamak için o hesapla giriş yap.', ['Giriş yap', 'out', 'giris/isletme'])
+        : remote('POST', 'auth/demo', { vendor: id }, () => { const r = S.reqs.find(q => q.items.some(i => i.id === id && i.st === 'bekliyor')); if (r) S.month = r.date.slice(0, 7); location.hash = 'tedarikci'; })),
+    });
+  }
   const answer = (rid, fn) => { const r = firm() && inbox(me()).find(x => x.id === rid), i = r?.items.find(x => x.id === firm() && x.st === 'bekliyor'); if (!i) return; S.month = r.date.slice(0, 7); fn(r, i, A.status(A.byId(i.id), r.date, S.ov)); };
   const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Kopyalandı'); } catch { toast('Kopyalanamadı, metni elle seç'); } };
 
@@ -575,7 +602,8 @@
     const u = me(); if (u?.role !== 'musteri' || !Object.keys(S.cart).length || warns().some(k => k.block) || !$('qk').checked) return;
     const mk = (v, pkg, role) => ({ id: v.id, pkg, role, sum: A.lineTotal(v, pkg, S.guests), st: 'bekliyor' });
     const items = [...CATS.filter(c => S.cart[c]).map(c => mk(A.byId(S.cart[c].id), S.cart[c].pkg, 'secim')), ...($('qx')?.checked ? extras().map(v => mk(v, 0, 'aday')) : [])];
-    S.reqs.unshift({ id: Date.now().toString(36), at: new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }), date: S.date, city: S.city, district: dName(), guests: S.guests, by: u.id, name: u.name, email: u.email, note: $('qt').value.trim().slice(0, 500), items });
+    if (A.db) { remote('POST', 'requests', { date: S.date, city: S.city, district: S.district, guests: S.guests, note: $('qt').value, items: items.map(i => ({ id: i.id, pkg: i.pkg, role: i.role })) }, () => { S.form.t = ''; ok = false; location.hash = 'teklifler'; }); return; }
+    S.reqs.unshift({ id: Date.now().toString(36), at: when(Date.now()), date: S.date, city: S.city, district: dName(), guests: S.guests, by: u.id, name: u.name, email: u.email, note: $('qt').value.trim().slice(0, 500), items });
     S.form.t = ''; ok = false; toast(`${items.length} işletmeye istek iletildi`); location.hash = 'teklifler';
   });
   const credits = () => { if (location.hash === '#fotograflar') { $('fotograflar').open = true; $('fotograflar').scrollIntoView(); } }; addEventListener('hashchange', credits); credits();
@@ -589,11 +617,11 @@
     dlg = pop = null; sheet = false; if ($('toast').querySelector('button')) hush(); $('nav').classList.remove('open'); $('burger').setAttribute('aria-expanded', false); render(); scrollTo({ top: 0, behavior: 'instant' });
   });
   /* Başka sekmedeki değişiklik ve süresi dolan oturum, dokunulmadan da yansır. Bu çizim kayda yazmaz: iki sekme birbirini durmadan uyandırmasın. */
-  const wake = () => { const x = saved, a = pull(); if (a && ['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap'; else if (a || x !== saved) render(!a || !!S.me); };
+  const wake = () => { if (A.db) { const l = lively; lively = false; if (!busy) A.db.load(l).then(() => { if (busy) return; const h = S.me, n = S.reqs, a = pull(); if (a && ['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap'; else if (a || h !== S.me || n !== S.reqs) render(!a); }, () => { /* sunucu kapalı: bir sonraki işlemde söylenir */ }); return; } const x = saved, a = pull(); if (a && ['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap'; else if (a || x !== saved) render(!a || !!S.me); };
   addEventListener('storage', e => { if (!e.key || e.key.startsWith('ayrica')) wake(); }); addEventListener('pageshow', e => { if (e.persisted) wake(); }); setInterval(wake, 6e4);
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (A.iso(new Date()) !== today && !document.querySelector('[data-draft]')) location.reload(); else wake(); }); // sekme ertesi güne kalmış olabilir
-  if (S.me) pull(); if (['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap';
   const io = new IntersectionObserver(([x]) => { heroOut = !x.isIntersecting; $('mini').classList.toggle('xl:flex', heroOut && view() === 'planla'); }, { rootMargin: '-80px 0px 0px' }); io.observe($('ask'));
 
-  render(); if (lost) { [last] = lost; toast(lost[1], ['Geri al', 'undo', '']); }
+  const start = () => { if (['giris', 'kayit'].includes(view()) && me()) location.hash = 'hesap'; render(); if (lost) { [last] = lost; toast(lost[1], ['Geri al', 'undo', '']); } };
+  if (A.db) { busy = true; A.db.load(true).then(() => { pull(); busy = false; start(); }, e => { busy = false; start(); toast(e.message); }); addEventListener('pagehide', pushPlan); } else { if (S.me) pull(); start(); }
 }

@@ -123,5 +123,5 @@ globalThis.AY = globalThis.AY || {};
   /* Şehir ve kategoriye göre fiyat aralığı */
   const range = (city, cat) => { const p = inCity(city, cat).map(v => v.price); return { min: Math.min(...p), max: Math.max(...p), n: p.length }; };
 
-  Object.assign(AY, { MONTHS, DAYS, inCity, setVendor, dropVendor, district, placeName, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, transition, range });
+  Object.assign(AY, { MONTHS, DAYS, inCity, setVendor, dropVendor, district, placeName, parse, iso, addDays, trDate, dateSlug, tl, isDate, byId, status, km, price, lineTotal, total, search, conflicts, autoMatch, rank, transition, range });
 }

@@ -6,11 +6,13 @@ Düğün salonunu, yemeği ve müziği **ayrı ayrı** seçmek isteyen çiftler 
 
 ## 1. Prototip neyi yapıyor, neyi yapmıyor
 
+Site iki biçimde açılır. `npm start` ile kayıtlar [SQLite veritabanına](VERITABANI.md) yazılır ve kuralları sunucu uygular. `index.html` dosyasına çift tıklanınca sunucu yoktur, kayıtlar o tarayıcıda durur.
+
 | Konu | Prototipte | Gerçek sistemde |
 |---|---|---|
-| Müsaitlik, filtre, yarıçap, bütçe, çakışma denetimi | Çalışıyor (`js/engine.js`) | Aynı kurallar API ve veritabanında |
-| Teklif isteği, tedarikçi teyidi, opsiyon, rezervasyon | Tek tarayıcıda uçtan uca çalışıyor | Hesap, bildirim ve e-posta ile |
-| Opsiyonun 72 saat sonra düşmesi | Çalışır; site açıkken denetlenir | Zamanlanmış iş |
+| Müsaitlik, filtre, yarıçap, bütçe, çakışma denetimi | Çalışıyor (`js/engine.js`); istek gönderilirken sunucu yeniden denetler | Arama da sunucuda |
+| Teklif isteği, tedarikçi teyidi, opsiyon, rezervasyon | Veritabanıyla uçtan uca çalışıyor; dosyadan açılınca tek tarayıcıda | Bildirim ve e-posta ile |
+| Opsiyonun 72 saat sonra düşmesi | Çalışır; her istekte denetlenir | Zamanlanmış iş |
 | Tedarikçiler, fiyatlar, puanlar, yorumlar | Kurgu: 40'ı elle yazıldı, 7 binden fazlası 973 ilçeye üretildi (`js/samples.js`) | Doğrulanmış işletme kaydı |
 | Statik SEO sayfaları, JSON-LD, site haritası | Üretiliyor (`npm run build`) | Sunucu tarafında üretilir |
 | Ödeme ve kapora | Yok | 2. aşama |
@@ -42,6 +44,8 @@ Farkımız sıralamada: bu sistemde **tarih ilk filtredir**, arama sonucu değil
 | Yönetici | Sahte işletme istemiyorum | Belgesi onaylanmayan işletme doğrulama rozeti alamaz |
 
 ## 4. Mimari
+
+Aşağıdaki çizim hedeflenen yayın sürümüdür. Prototipte uygulama katmanı Node.js sunucusu (`server/`), veri katmanı SQLite dosyasıdır.
 
 ```mermaid
 flowchart LR
@@ -109,6 +113,8 @@ Bir ilçede o gün boş işletme kalmadıysa liste boş gösterilmez; durum yaz�
 
 ### SQL karşılığı
 
+PostgreSQL için yazılmıştır. SQLite karşılığı `server/database.mjs` içindeki `search()` işlevidir.
+
 ```sql
 SELECT v.id, v.name, ST_Distance(v.geo, :merkez) / 1000 AS km,
        COALESCE(a.status, 'free') AS status
@@ -151,6 +157,8 @@ Tahmini toplam = salon kirası + (kişi başı yemek × misafir sayısı) + müz
 
 ## 7. Veri modeli
 
+Bu bölüm hedeflenen yayın sürümünü anlatır. Çalışan tablolar [VERITABANI.md](VERITABANI.md) ve `db/schema.sql` içindedir. Henüz kurulmayanlar: `bookings` (şimdilik `request_items.status = 'kabul'`), `reviews`, `verifications` ve gün içi `slot`.
+
 ```mermaid
 erDiagram
   VENDORS ||--o{ PACKAGES : sunar
@@ -185,6 +193,8 @@ erDiagram
 `allows_outside_vendors` zorunlu alandır. Dışarıdan yemek firması kabul etmeyen salon bu iş modeline uymaz ve yayına alınmaz.
 
 ## 8. API
+
+Yayın sürümünün uçları. Çalışanların listesi [VERITABANI.md](VERITABANI.md#api) içindedir.
 
 | Uç nokta | İş |
 |---|---|
@@ -250,23 +260,24 @@ Takvimin güncel kalması ürünün en zor kısmıdır. Önlemler: 14 gündür a
 - Bir sekmede yapılan çıkış, silme ve parola değişikliği açık olan öbür sekmelere de yansır.
 - Sahibi olan işletmeye örnek hesap düğmesiyle girilemez. Örnek işletme hesabı gerçek hesapların isteklerini görmez.
 
-| Konu | Prototip | Gerçek sistem |
-|---|---|---|
-| Hesap kaydı | Tarayıcının `localStorage` alanı | PostgreSQL |
-| Parola | PBKDF2-SHA-256, 600.000 tur, kişiye özel tuz; eski kayıt girişte güçlendirilir | argon2id, sunucuda |
-| Oturum | Tarayıcıdaki hesap kimliği, 2 saat işlem yapılmazsa kapanır | `HttpOnly`, `Secure`, `SameSite=Lax` çerez; süreli ve iptal edilebilir |
-| Deneme sınırı | E-posta başına 5 hatadan sonra 30 saniye, her hatada iki katı, en çok 15 dakika | IP ve hesap başına sınır, artan bekleme |
-| E-posta doğrulama, parola sıfırlama | Yok | Var |
-| Yetki | Arayüz gizler | Sunucu her istekte denetler, veritabanında satır düzeyinde yetki |
+| Konu | Dosyadan açılınca | `npm start` ile | Yayın sürümü |
+|---|---|---|---|
+| Hesap kaydı | Tarayıcının `localStorage` alanı | SQLite | PostgreSQL |
+| Parola | PBKDF2-SHA-256, 600.000 tur, kişiye özel tuz | scrypt (N=2^17), kişiye özel tuz, sunucuda | argon2id |
+| Oturum | Tarayıcıdaki hesap kimliği | `HttpOnly`, `SameSite=Strict` çerez; iptal edilebilir | Ayrıca `Secure` |
+| Oturum süresi | 2 saat işlemsiz | 2 saat işlemsiz, en çok 24 saat | Aynı |
+| Deneme sınırı | E-posta başına 5 hatadan sonra 30 saniye, her hatada iki katı, en çok 15 dakika | Aynısı, ayrıca IP başına 30 | Aynı |
+| E-posta doğrulama, parola sıfırlama | Yok | Yok | Var |
+| Yetki | Arayüz gizler | Sunucu her istekte denetler | Ayrıca satır düzeyinde yetki |
 
-**Prototipin sınırı.** Bu önlemler siteyi arayüzünden kullanan birine karşıdır. Sunucu olmadığı için şunlar kapatılamaz ve gerçek kullanıcıyla yayına engeldir:
+**Dosyadan açılan sitenin sınırı.** Sunucu olmadığı için önlemler yalnızca siteyi arayüzünden kullanan birine karşıdır, şunlar kapatılamaz:
 
 - Bilgisayarı kullanan kişi geliştirici araçlarından kayıtları okuyabilir, değiştirebilir, oturumu ve deneme sayacını elle ayarlayabilir.
 - Kayıtlı ad, e-posta ve notlar şifreli değildir; yalnızca parola özetlenir.
 - E-postanın kişiye ait olduğu doğrulanmaz, unutulan parola yenilenemez.
 - Aynı alan adındaki başka sayfalar (örneğin aynı kullanıcının öbür GitHub Pages projeleri) aynı depoyu okuyabilir.
 
-Yayına alınacak sürümde bu katmanın tamamı sunucuya taşınır.
+`npm start` ile açılan sitede ilk ve son madde geçerli değildir: kayıtlar veritabanındadır, oturum ve sayaç sunucudadır. Yine de e-posta doğrulanmaz ve bağlantı şifreli değildir; gerçek kullanıcıyla yayına almadan önce [eksik olanlar](VERITABANI.md#güvenlik) tamamlanmalıdır.
 
 ## 12. Güven, hukuk, güvenlik
 
@@ -274,8 +285,8 @@ Yayına alınacak sürümde bu katmanın tamamı sunucuya taşınır.
 - **Yorum** yalnızca platformda tamamlanan rezervasyondan sonra yazılır.
 - **KVKK:** iletişim bilgisi yalnızca istek gönderilen tedarikçiye açılır; aydınlatma metni ve açık rıza ayrı tutulur; düğünden 12 ay sonra anonimleştirilir (süre önerisidir).
 - **Cayma hakkı:** Mesafeli Sözleşmeler Yönetmeliği md. 15, belirli tarihte yapılması gereken bazı hizmetleri (yiyecek-içecek tedariki, eğlence gibi) cayma hakkı dışında tutar. Düğün hizmetlerinin her birinin bu kapsama girip girmediği yayından önce bir hukukçuya sorulmalıdır.
-- **Güvenlik, prototipte olanlar:** kullanıcı metinleri kaçışlanarak basılır; tarayıcıdan okunan her kayıt alan alan denetlenir; içerik güvenlik politikası (CSP) yalnızca sitenin kendi betiklerine izin verir ve sayfanın dışarı veri göndermesini kapatır; yüklenen fotoğraf yeniden çizilir, içindeki konum bilgisi kalmaz; önizleme sunucusu yalnızca bu bilgisayara açıktır ve güvenlik başlıklarını gönderir. Denetimler `test/security.test.mjs` dosyasındadır.
-- **Güvenlik, sunucuyla gelecekler:** satır düzeyinde yetki (tedarikçi yalnızca kendi kaydını değiştirir), form uçlarında hız sınırı, `frame-ancestors` ve HSTS başlıkları, istek sahteciliğine karşı belirteç, kayıt izleri.
+- **Güvenlik, prototipte olanlar:** kullanıcı metinleri kaçışlanarak basılır; tarayıcıdan okunan her kayıt alan alan denetlenir; içerik güvenlik politikası (CSP) yalnızca sitenin kendi betiklerine izin verir ve sayfanın başka adreslere veri göndermesini kapatır; veritabanı sorguları bağlı değişkenlerle çalışır ve her uçta yetki denetlenir; yüklenen fotoğraf yeniden çizilir, içindeki konum bilgisi kalmaz; sunucu yalnızca bu bilgisayara açıktır ve güvenlik başlıklarını gönderir. Denetimler `test/security.test.mjs` ve `test/api.test.mjs` dosyalarındadır.
+- **Güvenlik, yayınla gelecekler:** HTTPS ve HSTS, `Secure` çerez, veritabanında satır düzeyinde yetki, yedekleme, kayıt izleri.
 - **Dış kaynak:** yazı tipleri Google Fonts'tan gelir, ziyaretçinin IP adresi Google'a iletilir. Yayından önce yazı tipleri siteye taşınmalıdır (KVKK).
 
 ## 13. Kalite hedefleri
@@ -288,7 +299,7 @@ Yayına alınacak sürümde bu katmanın tamamı sunucuya taşınır.
 | Çifte rezervasyon | 0 |
 | Tedarikçi yanıt süresi (ortanca) | ≤ 6 saat |
 
-Bunlar hedeftir; prototipte yalnızca hesap kuralları ve sayfa üretimi testlidir.
+Bunlar hedeftir; prototipte yalnızca hesap kuralları, veritabanı, API ve sayfa üretimi testlidir.
 
 ## 14. Yol haritası
 

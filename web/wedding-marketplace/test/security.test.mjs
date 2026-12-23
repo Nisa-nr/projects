@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { webcrypto as W } from 'node:crypto';
 const box = new Map(); Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: k => box.has(k) ? box.get(k) : null, setItem: (k, v) => { box.set(k, String(v)); }, removeItem: k => { box.delete(k); } } });
-for (const f of ['places', 'data', 'credits', 'samples', 'engine', 'seo', 'account']) await import(`../js/${f}.js`);
+for (const f of ['places', 'data', 'credits', 'samples', 'engine', 'seo', 'rules', 'account']) await import(`../js/${f}.js`);
 const A = globalThis.AY, acc = A.acc, KEY = 'ayrica-hesap', isField = f => e => e.field === f, rows = () => JSON.parse(box.get(KEY)), P = 'uzun-parola';
 const add = (email, x) => acc.register({ role: 'musteri', name: 'Biri', email, pass: P, ...x });
 const BIZ = { title: 'Nar Bahçesi', cat: 'salon', city: 'bursa', district: 'nilufer', min: '50', max: '300', price: '150000', open: true, f: { style: ['Bohem'], space: ['Dış mekan'] } };

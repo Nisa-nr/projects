@@ -5,14 +5,16 @@
   "type": "module",
   "description": "Ayrıca: düğün salonu, yemek ve müziği ayrı ayrı planlama platformu (prototip)",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "css": "tailwindcss -i src/app.css -o styles.css --minify",
     "build": "node tools/build.mjs",
     "build:live": "node tools/build.mjs --live",
-    "start": "node tools/build.mjs && node tools/serve.mjs",
-    "test": "node --test"
+    "start": "node tools/build.mjs && node --disable-warning=ExperimentalWarning tools/serve.mjs",
+    "db": "node --disable-warning=ExperimentalWarning tools/db.mjs",
+    "db:reset": "node --disable-warning=ExperimentalWarning tools/db.mjs --reset",
+    "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
