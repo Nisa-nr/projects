@@ -3,7 +3,7 @@
     "unslop@heydamir": true,
     "playwright@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "vercel@claude-plugins-official": true,
+    "vercel@claude-plugins-official": false,
     "ponytail@ponytail": true,
     "egm@egm": true,
     "agent-reach@agent-reach": true,
@@ -18,7 +18,7 @@
     "hookify@claude-plugins-official": true,
     "ui-ux-pro-max@ui-ux-pro-max-skill": true,
     "impeccable@impeccable": true,
-    "marketing-skills@marketingskills": true,
+    "marketing-skills@marketingskills": false,
     "humanizer@humanizer": true,
     "obsidian@obsidian-skills": true
   },
