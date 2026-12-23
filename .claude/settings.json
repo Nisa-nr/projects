@@ -4,7 +4,8 @@
     "DO_NOT_TRACK": "1",
     "HYPERFRAMES_NO_TELEMETRY": "1",
     "UA_NO_UPDATE_CHECK": "1",
-    "CAVEMAN_DEFAULT_MODE": "off"
+    "CAVEMAN_DEFAULT_MODE": "off",
+    "NODE_USE_ENV_PROXY": "1"
   },
   "enabledPlugins": {
     "unslop@heydamir": true,
