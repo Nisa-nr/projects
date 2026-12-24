@@ -56,7 +56,8 @@
     "huashu-design@huashu-design": true,
     "understand-anything@understand-anything": true,
     "i-have-adhd@i-have-adhd": true,
-    "planning-with-files@planning-with-files": true
+    "planning-with-files@planning-with-files": true,
+    "ppt-master@ppt-master": true
   },
   "extraKnownMarketplaces": {
     "heydamir": {
@@ -261,6 +262,12 @@
       "source": {
         "source": "github",
         "repo": "OthmanAdi/planning-with-files"
+      }
+    },
+    "ppt-master": {
+      "source": {
+        "source": "github",
+        "repo": "hugohe3/ppt-master"
       }
     }
   }
