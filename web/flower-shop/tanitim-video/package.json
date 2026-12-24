@@ -1,0 +1,16 @@
+{
+  "name": "petal-tanitim-video",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio video.jsx",
+    "render": "remotion render video.jsx Tanitim petal-tanitim.mp4 --crf=20 --color-space=bt709 --enforce-audio-track"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@remotion/cli": "^4.0.551",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
+  }
+}
